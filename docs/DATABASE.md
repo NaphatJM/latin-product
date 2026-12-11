@@ -31,6 +31,7 @@ erDiagram
 | --- | --- | --- |
 | User | Existing identity, password and active/staff fields | Existing constraints and migrations apply. |
 | Project | `owner_id` FK User, `name` text, `current_scene_id` nullable FK Scene, `created_at`, `updated_at` | Current scene must belong to project. Index owner plus descending updated time and ID for listing. |
+| ExternalIdentity | `user_id` FK to `AUTH_USER_MODEL`, `issuer` text, `subject` text | Unique issuer/subject pair. Create the local participant and its identity mapping atomically. Treat Google issuer aliases as one canonical issuer. Email is never a linking key. |
 | UploadSession | `project_id` FK, `staging_key` text, `expected_bytes` bigint, `claimed_media_type` text, `status` text, `expires_at`, `asset_id` nullable FK Asset | Unique scoped staging key, positive size, index status/expiry. The finalized asset is immutable and in the same project. |
 | Asset | `project_id` nullable FK, `kind` text, `storage_key` text, `media_type` text, `bytes` bigint, `sha256` text, `metadata` jsonb, `created_at` | Unique storage key. Positive size. Metadata holds approved provenance/license and applicable dimensions and axes. Null project is reserved for operator-approved catalog assets. Index project/kind and catalog kind/ID. |
 | ConsentRecord | `user_id` FK, `project_id` FK, `disclosure_version` text, `provider_scope` jsonb, `granted_at`, `revoked_at` nullable | Project owner must match user. Index user/project and grant time. Gives an auditable scope and revocation timestamp. |

@@ -6,7 +6,7 @@ Run unit checks for validators, transform serialization, state transitions, quot
 
 | ID | Layer | Procedure | Pass condition |
 | --- | --- | --- | --- |
-| T-01 | API / security | Provision two accounts. Sign in and sign out. Deactivate with a live session. Attempt cross-account list/ID/URL operations and CSRF-less mutations. | Sessions rotate and cease to grant access after sign-out or deactivation. Cross-account accesses return 404 or scoped lists. CSRF checks reject unsafe requests. |
+| T-01 | API / security | Sign in twice with one Google identity and once with another. Reject invalid or replayed callbacks. Exercise logout, session expiry, account deactivation, cross-account list/ID/URL operations and CSRF-less writes. | Repeat sign-in resolves the same local user. Callback failures create no account or session. Logout and expiry deny private access. Deactivation denies the next private request. Cross-account accesses return 404 or scoped lists. |
 | T-02 | Integration / security | Use a good image, forged content type, corrupt bytes, oversized pixels and bytes, expired upload URL and concurrent finalization. Test staging cleanup against retained references. | Only valid content becomes an asset. Replays return the same verified ID. Cleanup preserves referenced content. |
 | T-03 | Integration / acceptance | Run an authorized representative input. Reopen browser while pending. Validate all outputs and simulate an incomplete shell. | Durable job state remains observable. A validated empty shell publishes one scene. Incomplete outputs fail and preserve the prior scene. |
 | T-04 | Integration / concurrency | Duplicate dispatch and replay submission. Kill worker mid-stage and during validation. Race cancellation and publication. Retry with matching then changed checkpoint metadata. | No duplicate scene or stale-worker commit. Only valid compatible checkpoints are reused. Cancellation winner prevents publication. |
@@ -30,7 +30,7 @@ Component names refer to [ARCHITECTURE.md](../ARCHITECTURE.md). Entity and route
 | FR-001 | [authentication](../specs/authentication.md) | Accounts | User | Auth | TASK-03, TASK-12 | T-01, T-13 |
 | FR-002 | [projects-and-uploads](../specs/projects-and-uploads.md) | Projects / Assets | Project, UploadSession, Asset | Projects and uploads | TASK-04 | T-02 |
 | FR-003 | [reconstruction-jobs](../specs/reconstruction-jobs.md) | Jobs | Job, JobStage, DispatchOutbox | Jobs | TASK-05 | T-03, T-04 |
-| FR-004 | [reconstruction-jobs](../specs/reconstruction-jobs.md) | GPU worker / Jobs | JobStage, Asset, Scene | Jobs | TASK-06 | T-03 |
+| FR-004 | [reconstruction-jobs](../specs/reconstruction-jobs.md) | Mock worker / GPU worker / Jobs | JobStage, Asset, Scene | Jobs | TASK-05, TASK-06 | T-03 |
 | FR-005 | [scene-editor](../specs/scene-editor.md) | Browser editor | Scene, Asset | Scenes | TASK-07 | T-07 |
 | FR-006 | [scene-editor](../specs/scene-editor.md) | Scenes | Scene, SceneRevision | Scenes | TASK-07 | T-07 |
 | FR-007 (deferred) | [glb-export](../specs/glb-export.md) | Deferred export worker | Export, SceneRevision, Asset | GLB exports (deferred) | TASK-08 | T-08 |

@@ -1,17 +1,18 @@
 # Proposed API contract
 
-Prefix `/api/v1/`. Use JSON, ISO 8601 UTC timestamps, opaque identifiers, and Django session cookies on the same origin. Require CSRF for cookie-authenticated writes and for login. Bootstrap CSRF before first write. Requests below omit the prefix. All private resource operations require an active account and owner access. The explicit guest share projection has its own read boundary. Route and shape details below are proposals subject to the gates in SPEC.md. Operator provisioning uses controlled Django administration.
+Prefix `/api/v1/`. Use JSON, ISO 8601 UTC timestamps, opaque identifiers, and same-origin Django sessions after Google sign-in. Require CSRF for unsafe app requests. Requests below omit the prefix. All private resource operations require an active account and owner access. The explicit guest share projection has its own read boundary. Route and shape details below are proposals subject to the gates in SPEC.md. Account deactivation uses controlled Django administration.
 
 ## Auth
 
 | Method and path | Input | Success |
 | --- | --- | --- |
+| GET `/auth/google/start/` | None | Redirect to Google and bind a short-lived login attempt to the browser |
+| GET `/auth/google/callback/` | Google `code` and `state`, or provider error | Validate the attempt, create or resolve the account, rotate the app session and redirect to a fixed app route |
 | GET `/auth/csrf/` | None | 204 and CSRF cookie |
-| POST `/auth/login/` | `{username, password}` strings | 200 `User` and rotated session cookie |
-| POST `/auth/logout/` | None | 204 and invalidated session |
+| POST `/auth/logout/` | None | 204 and invalidated app session |
 | GET `/auth/me/` | None | 200 `User` |
 
-`User` has `id` (opaque string) and `username` (string). Invalid credentials return a generic 401.
+`User` has `id` (opaque string) and `username` (string). Unsigned, expired or inactive sessions return a generic 401 on protected routes. Callback failures redirect to a fixed sign-in error page with a safe error code.
 
 ## Projects and uploads
 
@@ -27,6 +28,8 @@ Prefix `/api/v1/`. Use JSON, ISO 8601 UTC timestamps, opaque identifiers, and Dj
 `Project` has `id`, `name`, nullable `current_scene_id`, and `updated_at`. Upload size is a positive integer. PoC types are JPEG, PNG and WebP subject to decoder validation. Upload completion is replay-safe after successful verification and verifies actual stored bytes. Use scoped upload URLs only for the indicated method and headers.
 
 ## Jobs
+
+The public Mock Photo flow is fixture-only. The published scene identifies the result as Mock and its scale as approximate. The fixture selection payload remains subject to Scene v1 and fixture approval.
 
 | Method and path | Input | Success |
 | --- | --- | --- |
@@ -86,8 +89,8 @@ This example shows a photo-derived room after product placement. Initial photo r
 | POST `/templates/{id}/copy/` | Optional new project name | 201 owned project seeded from a starter template |
 | POST `/scenes/{id}/shares/` | Saved revision, layout or template type, and title/style/room type for templates | 201 share identifier and view URL |
 | GET `/shares/{token}/` | Share token, guest read | 200 share-safe design, presentation assets and product list |
-| POST `/shares/{token}/copy/` | Optional new project name, active session | 201 owned project seeded from the published design |
-| DELETE `/shares/{token}/` | Active owner session | 204 revoked |
+| POST `/shares/{token}/copy/` | Optional new project name, active account with a valid app session | 201 owned project seeded from the published design |
+| DELETE `/shares/{token}/` | Active owner with a valid app session | 204 revoked |
 
 A render of the saved layout can be generated from the authorized browser view for image sharing. Resolve shared assets through share authorization or use approved catalog presentation assets. The share response excludes private identifiers used to fetch uploads and jobs.
 
@@ -95,7 +98,7 @@ A render of the saved layout can be generated from the authorized browser view f
 
 | Method and path | Input | Success |
 | --- | --- | --- |
-| GET `/cart/` | Active session | 200 own demo cart with server-derived totals |
+| GET `/cart/` | Active account with a valid app session | 200 own demo cart with server-derived totals |
 | PUT `/cart/items/{variant_id}/` | Quantity, with zero removing the line | 200 updated cart |
 | POST `/cart/checkout/` | Idempotency key and reviewed cart version | 201 single simulated confirmation or 200 replay |
 
@@ -115,7 +118,7 @@ These routes describe the FR-007 candidate and are outside the PoC demo contract
 
 ## Errors, pagination and limits
 
-Errors use `{"error":{"code":"revision_conflict","message":"The scene revision changed.","details":{"current_revision":4},"request_id":"..."}}`. Omit sensitive details. Use 400 for schema validation, 401 for missing or invalid sessions, 403 for CSRF or permitted resource with prohibited action, 404 for absent or out-of-scope resources, 409 for state conflicts, 413 for size limits, 415 for unsupported format, 422 for decoded media or scene validation, 429 for request limits with Retry-After when known, and 503 for temporarily unavailable service capacity. Use stable domain codes such as `consent_required`, `invalid_media` and `export_not_ready`. The API describes provider exhaustion through durable job status once accepted.
+Errors use `{"error":{"code":"revision_conflict","message":"The scene revision changed.","details":{"current_revision":4},"request_id":"..."}}`. Omit sensitive details. Use 400 for schema validation, 401 for missing, expired or invalid credentials, 403 for CSRF or permitted resource with prohibited action, 404 for absent or out-of-scope resources, 409 for state conflicts, 413 for size limits, 415 for unsupported format, 422 for decoded media or scene validation, 429 for request limits with Retry-After when known, and 503 for temporarily unavailable service capacity. Use stable domain codes such as `consent_required`, `invalid_media` and `export_not_ready`. The API describes provider exhaustion through durable job status once accepted.
 
 Pages return `{items, next_cursor}` with a nullable opaque cursor. Projects and jobs sort newest first by their indicated timestamps and ID, and catalog variants by ID. Allow only the documented filters. Validate cursor and clamp page size to configured bounds. Approve upload, page size and rate settings in the linked OQs. Produce and validate OpenAPI during TASK-09.
 

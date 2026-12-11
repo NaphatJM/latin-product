@@ -18,7 +18,7 @@ flowchart LR
 | Component | Responsibility | Rationale |
 | --- | --- | --- |
 | Browser editor | Next.js/TypeScript, Three.js/React Three Fiber, WebGL, undo history, accessible object controls, revision requests | Small web client with a typed scene contract. Fixtures let editor work proceed independently of AI. |
-| Accounts | Django identity and sessions, demo account provisioning, active-account enforcement | Reuse `users.User`. Route product requests under the same HTTPS origin and enforce CSRF for cookie-based writes. |
+| Accounts | Google OpenID Connect and Django sessions and active-account enforcement | Reuse `users.User`. Route product requests under the same HTTPS origin and enforce CSRF for cookie-based writes. |
 | Projects / Assets | Project ownership, manual room creation, upload verification and signed URLs | A single access boundary for private object references. |
 | Jobs | Durable state, configuration, outbox, lease, status, retry and cancellation | PostgreSQL holds business state. Redis carries work messages. |
 | GPU worker | Room structure estimation, exclusion of movable furniture, shell geometry processing and normalization | Separate runtime from Python 3.14 web dependencies. Benchmark each stage on the target GPU. Use one active GPU job initially. |
@@ -27,6 +27,8 @@ flowchart LR
 | Catalog and templates | Curated variants, seller sources, approved 3D models and reusable starter layouts | Keep product identity distinct from mesh files. |
 | Sharing | Publish a guest-facing revision projection with approved assets and a product list. Copy into an owned project. | Private APIs and storage keep their existing ownership boundary. |
 | Cart and checkout demo | Combine fixture-priced items and persist one simulated confirmation per attempt | All work stays inside the PoC runtime. No payment or fulfillment service is used. |
+
+The public photo demo uses a mock worker and approved fixtures through the durable queue and scene validation flow. The separate CUDA runtime and provider adapters belong to the Real AI track.
 
 ## Data flow and recovery
 
@@ -43,7 +45,7 @@ The proposed local topology is a browser and Django API with PostgreSQL, Redis, 
 | ADR | Proposal and rationale | Revisit trigger |
 | --- | --- | --- |
 | ADR-001 | Modular Django monolith and separate CUDA runtime. Reuse the scaffold and isolate incompatible dependencies. | Measured scaling or runtime limits. |
-| ADR-002 | Same-origin REST, Django session and polling. Minimize public transport and auth complexity. | Polling load or deployment constraints. |
+| ADR-002 | Same-origin REST, Django sessions after Google OpenID Connect and polling. Minimize public transport and auth complexity. | Polling load or deployment constraints. |
 | ADR-003 | PostgreSQL authority, Redis/Celery dispatch and private S3-compatible artifact storage. Separate durable state from messages and large files. | Restore, reconciliation or cost evidence. |
 | ADR-004 | Immutable JSONB scene revisions and GLB assets. One canonical representation for layout editing and share projection. | Indexed scene-object queries become necessary. |
 | ADR-005 | Provider adapters, checkpoint compatibility and GPU concurrency of one initially. Support predictable recovery and memory use. | Benchmark evidence on the target node. |
@@ -56,7 +58,7 @@ See [API](docs/API.md), [data model](docs/DATABASE.md) and [business rules](docs
 | Blueprint design choice | Proposed resolution and evidence |
 | --- | --- |
 | Manifest plus independently editable object rows | Use the manifest as authority and write derived asset references transactionally. Verify historical revisions and asset cleanup together in TASK-07. |
-| Proposed public registration route | DEC-001 uses provisioned demo accounts for editing and checkout. Published links support guest viewing. |
+| Participant account creation | DEC-001 creates a local account on first verified Google sign-in and requires a valid app session for editing and checkout. Published links support guest viewing. |
 | Initial backend versions and layout | Use the scaffold's dependency declarations and keep its current directory. Pin the separate worker runtime after TASK-01. |
 | Potential free provider routes and laptop runtime | OQ-001 remains open. Candidate providers or model names do not commit the platform to a capability, license, quota or runtime outcome. |
 

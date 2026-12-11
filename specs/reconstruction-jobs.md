@@ -2,15 +2,15 @@
 
 ## Overview and business objective
 
-Produce an empty room shell from one authorized photo and recover work without repeating validated processing. Reconstruct room geometry and exclude existing movable furniture from the published scene. The requirements are FR-003, FR-004, NFR-002, NFR-003, NFR-004, NFR-005. See [SPEC.md](../SPEC.md).
+The public PoC uses an approved photo fixture and returns a prepared rectangular empty shell labeled Mock, with approximate scale. TASK-05 exercises the real queue and worker. TASK-06 integrates Real AI separately after AI team evidence and approval. Reconstruct room geometry and exclude existing movable furniture from the published scene. The requirements are FR-003, FR-004, NFR-002, NFR-003, NFR-004, NFR-005. See [SPEC.md](../SPEC.md).
 
 ## Actors, permissions and preconditions
 
-Owner can submit, poll, cancel and retry. A service worker may claim and process assigned jobs. Only authorized operators approve routes. Verified owned image, approved pipeline profile and configured execution limits. External calls require authorized PoC data or an approved pilot provider and recorded consent.
+Owner can submit, poll, cancel and retry. A service worker may claim and process assigned jobs. Only authorized operators approve routes. Mock Photo requires an approved fixture and configured execution limits. Real AI additionally requires verified source scope and an approved pipeline profile. External calls require authorized PoC data or an approved pilot provider and recorded consent.
 
 ## Main workflow
 
-Persist job and outbox. Estimate room structure, suppress movable furniture as needed, then build and normalize the shell. Validate its geometry and publish the shell and empty object list atomically. Exact methods and provider choices remain subject to TASK-01.
+Persist job and outbox. The Mock worker loads the prepared scene candidate. The Real AI worker estimates room structure, suppress movable furniture as needed, then build and normalize the shell. Validate its geometry and publish the shell and empty object list atomically. Exact methods and provider choices remain subject to TASK-01.
 
 ## Alternative workflows
 

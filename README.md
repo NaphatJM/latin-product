@@ -1,8 +1,8 @@
 # 3D Room Planner
 
-Plan a room in 3D with real products curated from online retailers and local shops. Start with an empty room drawn to entered dimensions or generate an empty room shell from one photo. Arrange products in a private project, start from a template, and share an image or a link with a product list that others can use to find the items or copy the design.
+Plan a room in 3D with real products curated from online retailers and local shops. Start with an empty room drawn to entered dimensions or open a labeled mock room shell from an approved photo fixture. Arrange products in a private project, start from a template, and share an image or a link with a product list that others can use to find the items or copy the design.
 
-The current scope is a proof of concept using demo accounts and authorized fixtures. Guests can open a shared link. Editing and simulated checkout require sign-in. Checkout demonstrates one payment confirmation for a multi-shop cart with no real charge or supplier order. The repository contains a Django backend scaffold under `product_backend/`. Product workflows described here are planned.
+The current scope is a proof of concept with Sign in with Google and authorized fixtures. Guests can open a shared link. Editing and simulated checkout require sign-in. Checkout demonstrates one payment confirmation for a multi-shop cart with no real charge or supplier order. The repository contains a Django backend scaffold under `product_backend/`. Product workflows described here are planned.
 
 ## Technology and setup
 
