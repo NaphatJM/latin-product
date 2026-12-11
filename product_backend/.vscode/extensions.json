@@ -1,0 +1,9 @@
+{
+    "recommendations": [
+        "monosans.djlint",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "oderwat.indent-rainbow"
+    ]
+}

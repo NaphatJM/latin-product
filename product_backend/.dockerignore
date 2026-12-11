@@ -1,0 +1,48 @@
+# ==== VCS / CI ====
+.git
+.gitignore
+.github
+.pre-commit-config.yaml
+
+# ==== Local environment ====
+.venv
+.env
+.env.*
+!.env.example
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# ==== Build and tool artifacts ====
+__pycache__
+*.py[cod]
+*.egg-info
+build
+dist
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.coverage
+.coverage.*
+coverage
+coverage.xml
+htmlcov
+report.xml
+*.log
+
+# ==== Runtime data ====
+*.sqlite3
+static_root
+media/*
+!media/.gitignore
+celerybeat-schedule*
+celerybeat.pid
+configs.py
+
+# ==== Not needed in the image ====
+.dockerignore
+Dockerfile
+devtools
+tests
+typings

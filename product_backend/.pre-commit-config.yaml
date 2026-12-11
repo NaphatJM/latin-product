@@ -1,0 +1,36 @@
+exclude: '(^migrations\/|^static\/.*)'
+default_language_version:
+    python: python3
+
+repos:
+-   repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+    -   id: end-of-file-fixer
+        exclude_types: [json, sql]
+    -   id: trailing-whitespace
+    -   id: check-ast
+    -   id: check-merge-conflict
+    -   id: debug-statements
+-   repo: https://github.com/asottile/pyupgrade
+    rev: "v3.22.0"
+    hooks:
+    -   id: pyupgrade
+        args: [--py314-plus]
+-   repo: https://github.com/adamchainz/django-upgrade
+    rev: "1.33.0"
+    hooks:
+    -   id: django-upgrade
+        args: [--target-version, "6.1"]
+-   repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+    -   id: ruff
+        args: [ --fix ]
+    -   id: ruff-format
+
+
+ci:
+  autoupdate_schedule: weekly
+  skip: []
+  submodules: false

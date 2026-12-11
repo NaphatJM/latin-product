@@ -1,0 +1,41 @@
+# ==== Python ====
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# ==== Tooling caches ====
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+coverage/
+coverage.xml
+htmlcov/
+report.xml
+
+# ==== Django ====
+*.sqlite3
+static_root/
+# Local settings override read by utils/configs_loader.py.
+configs.py
+*.log
+
+# ==== Celery ====
+celerybeat-schedule*
+celerybeat.pid
+
+# ==== Environment ====
+.env
+.env.*
+!.env.example
+
+# ==== Editors / OS ====
+/.vscode/*
+!/.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
