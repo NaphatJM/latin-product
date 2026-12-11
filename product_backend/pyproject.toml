@@ -16,6 +16,8 @@ dependencies = [
     "google-auth>=2.63.5",
     "requests>=2.34.2",
     "packaging>=26.4",
+    "boto3>=1.44.23",
+    "pillow>=13.0.0",
 ]
 
 [dependency-groups]

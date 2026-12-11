@@ -60,6 +60,8 @@ Enforce cross-project references and immutable metadata in transactional domain 
 
 Upload bytes become usable only after finalization validates and freezes their identity. Stage artifacts remain staged until publication. A worker crash between object and database writes can leave orphan bytes. Reconcile by immutable key and checksum before deleting staged objects past the approved grace period. Storage deletion uses explicit eligibility checks. General soft delete is deferred pending OQ-003. Use expand/backfill/contract for incompatible migrations, test against PostgreSQL, preserve historical manifests and rehearse restore before destructive schema changes.
 
+For source uploads, a null session asset identifies an unverified session. Finalization reads a bounded snapshot, validates those same bytes and conditionally writes the immutable verified key before committing the asset and its SHA-256. The session row serializes completion and cleanup. Cleanup records success after the storage operations succeed and retains completed assets.
+
 If the GLB export candidate is approved, persist an export as PENDING before dispatch. Reconcile undelivered or abandoned export records from database state. Use an atomic claim with an expiry and a changing fence as for jobs. Only the current claim can complete the export.
 
 See [business rules](BUSINESS-LOGIC.md) and [API](API.md).

@@ -15,6 +15,7 @@ THIRD_PARTY_APPS = [
 ]
 LOCAL_APPS = [
     'users',
+    'projects',
 ]
 
 INSTALLED_APPS += [
@@ -86,6 +87,13 @@ CELERY_TASK_ANNOTATIONS = {
 }
 
 # Testing settings
+UPLOAD_STORAGE = (
+    configs.str('UPLOAD_BUCKET', default=''),
+    configs.str('UPLOAD_S3_ENDPOINT', default=''),
+    configs.str('UPLOAD_S3_PUBLIC_ENDPOINT', default=''),
+)
+UPLOAD_URL_SECONDS = configs.int('UPLOAD_URL_SECONDS', default=300)
+
 CELERY_TASK_ALWAYS_EAGER = configs.bool('CELERY_TASK_ALWAYS_EAGER', default=False)
 CELERY_TASK_EAGER_PROPAGATES = True
 

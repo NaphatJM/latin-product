@@ -22,6 +22,8 @@ Isolate the simulation from payment, fulfillment and supplier integrations. Use 
 - For PoC, use authorized fixtures and record permissions for outbound use. For real pilot images, record affirmative consent for an approved provider and disclosed data scope. Recheck authorization before every outbound call, including retries and fallback. If no approved route is available, stop before disclosure and return a safe error.
 - Enforce the approved lifecycle for source media, intermediates, consent records, audit logs and exports. OQ-003 gates use of real pilot imagery.
 
+Configure the private S3 endpoints, bucket, signed URL lifetime and storage CORS for the environment. Give the backend principal only the required staging and verified object permissions. Run `manage.py cleanup_uploads` periodically and monitor failures for retry. Post-job raw-photo deletion requires the job termination record.
+
 ## Secrets, abuse controls and audit
 
 Load secrets from managed runtime configuration. Keep credentials, signed URLs, real images and raw provider responses out of logs. Rate-limit sign-in, uploads and job submission by appropriate account or network boundary. Bound media, request, worker and provider usage. Limit provider access to approved destinations. Record operator actions, consent, provider dispatch outcome, job lifecycle and private URL issuance using actor/resource IDs, timestamps, outcome and correlation ID. Restrict audit access and review access-control, CSRF, file-validation, credential-handling and egress risks using OWASP principles.

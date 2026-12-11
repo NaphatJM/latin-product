@@ -17,6 +17,11 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 RUN DJANGO_READ_DOT_ENV_FILE=False /opt/venv/bin/python manage.py collectstatic --noinput
 
 
+FROM builder AS test
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen
+CMD ["/opt/venv/bin/python", "-m", "pytest", "-q"]
+
+
 FROM python:3.14-slim-trixie
 
 ENV PATH="/opt/venv/bin:$PATH" \

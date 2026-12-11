@@ -1,9 +1,19 @@
 name: room-planner
 
+x-storage: &storage
+  DJANGO_UPLOAD_BUCKET: ${DJANGO_UPLOAD_BUCKET:-task04-private}
+  DJANGO_UPLOAD_S3_ENDPOINT: http://minio:9000
+  DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT: ${DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+  DJANGO_UPLOAD_URL_SECONDS: ${DJANGO_UPLOAD_URL_SECONDS:-300}
+  AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-task04-local}
+  AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-task04-local-development}
+  AWS_DEFAULT_REGION: us-east-1
+
 x-app: &app
   build:
     context: ./product_backend
   environment:
+    <<: *storage
     DJANGO_SETTINGS_MODULE: product_backend.settings.settings
     DJANGO_READ_DOT_ENV_FILE: 'False'
     DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
@@ -21,6 +31,37 @@ x-app: &app
       condition: service_healthy
 
 services:
+  minio:
+    image: minio/minio:RELEASE.2025-07-23T15-54-02Z
+    command: [server, /data, --console-address, ':9001']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-task04-local}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-task04-local-development}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${MINIO_CORS_ORIGINS:-http://localhost:8000}
+    ports:
+      - '127.0.0.1:9000:9000'
+      - '127.0.0.1:9001:9001'
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on: [minio]
+    environment: *storage
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - |
+        for attempt in $$(seq 1 30); do
+          if mc alias set local "$$DJANGO_UPLOAD_S3_ENDPOINT" "$$AWS_ACCESS_KEY_ID" "$$AWS_SECRET_ACCESS_KEY"; then
+            mc mb --ignore-existing "local/$$DJANGO_UPLOAD_BUCKET"
+            mc anonymous set none "local/$$DJANGO_UPLOAD_BUCKET"
+            exit 0
+          fi
+          sleep 1
+        done
+        exit 1
+
   db:
     image: postgres:18-alpine
     restart: unless-stopped
@@ -55,6 +96,8 @@ services:
   web:
     <<: *app
     depends_on:
+      minio-init:
+        condition: service_completed_successfully
       migrate:
         condition: service_completed_successfully
       redis:
@@ -73,6 +116,31 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  backend-tests:
+    build:
+      context: ./product_backend
+      target: test
+    volumes:
+      - ./product_backend/tests:/app/tests:ro
+    environment:
+      <<: *storage
+      DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT: http://minio:9000
+      TASK04_TEST_S3: '1'
+      DJANGO_DATABASE_URL: postgres://product_backend:product_backend@db:5432/product_backend
+      DJANGO_REDIS_URL: redis://redis:6379/0
+      DJANGO_SETTINGS_MODULE: product_backend.settings.test
+      DJANGO_READ_DOT_ENV_FILE: 'False'
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    profiles: [test]
+
 volumes:
   postgres_data:
   redis_data:
+  minio_data:
+    name: ${COMPOSE_PROJECT_NAME:-room-planner}_task04_minio

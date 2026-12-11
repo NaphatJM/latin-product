@@ -18,9 +18,13 @@ For scaffold prerequisites, installation, migration and development commands, se
 
 ## Local Docker Compose
 
-From the repository root, copy `.env.example` to `.env`, then run `docker compose up --build -d`. Compose starts PostgreSQL, Redis, the Django API and a Celery worker, and applies database migrations before starting the app. The API is available at `http://localhost:8000/`. Data persists in Docker volumes. View logs with `docker compose logs -f` and stop services with `docker compose down`.
+From the repository root, copy `.env.example` to `.env`, then run `docker compose up --build -d`. Compose starts PostgreSQL, Redis, MinIO, the Django API and a Celery worker. It applies database migrations and initializes the private MinIO bucket before starting the API. The API is available at `http://localhost:8000/`. Data persists in Docker volumes. View logs with `docker compose logs -f` and stop services with `docker compose down`.
 
 For Google sign-in, set `DJANGO_GOOGLE_CLIENT_ID`, `DJANGO_GOOGLE_CLIENT_SECRET` and `DJANGO_GOOGLE_REDIRECT_URI` in the shell or a root `.env` file before starting Compose. Register the same callback URI with the Google OAuth client. This Compose configuration is intended for local development.
+
+MinIO is bound to localhost on ports 9000 (S3) and 9001 (console). The default private bucket is `task04-private`. Existing local uploads use the same volume after consolidation.
+
+Run `docker compose run --rm --build backend-tests` for the backend test suite. To select files, append `/opt/venv/bin/python -m pytest` and their paths, for example `tests/test_uploads.py`. Run `docker compose exec web python manage.py cleanup_uploads` to reconcile eligible staging data.
 
 ## Repository entry points
 

@@ -27,6 +27,8 @@ Prefix `/api/v1/`. Use JSON, ISO 8601 UTC timestamps, opaque identifiers, and sa
 
 `Project` has `id`, `name`, nullable `current_scene_id`, and `updated_at`. Upload size is a positive integer. PoC types are JPEG, PNG and WebP subject to decoder validation. Upload completion is replay-safe after successful verification and verifies actual stored bytes. Use scoped upload URLs only for the indicated method and headers.
 
+Send the exact image bytes with `PUT` and the signed `Content-Type` and `Content-Length` returned by the API. Browsers set `Content-Length` from the body. Then call completion with the authenticated session and CSRF cookie. A missing upload or an expired unverified session returns 409. Verified source images can be downloaded through the asset route by their active project owner.
+
 ## Jobs
 
 The public Mock Photo flow is fixture-only. The published scene identifies the result as Mock and its scale as approximate. The fixture selection payload remains subject to Scene v1 and fixture approval.

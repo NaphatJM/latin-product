@@ -1,8 +1,14 @@
 # Delivery tasks
 
+The current implementation phase covers backend APIs, services, workers and their integration tests across all tasks. Frontend implementation, browser integration and browser acceptance move to a separate phase. For mixed tasks, apply only the backend portion of the listed deliverables and cases when assessing backend completion. Shared API and Scene v1 contracts remain prerequisites wherever backend code depends on them. Product acceptance still follows the full feature specifications.
+
 Tasks are proposed future work unless a status is recorded below. TASK-01 and TASK-02 are on hold. Scene-dependent work still requires Scene v1. Read its feature spec and linked cases before starting. Evidence and approved decision values are deliverables for gated tasks. A dash means no prior task dependency.
 
 The proposed remaining authentication implementation and verification work is detailed in [TASK-03 completion design](AUTH-COMPLETION-DESIGN.md). Its limits and deployment-specific values require validation before public release.
+
+**TASK-04 backend status — implemented and locally verified.** Project and manual-room APIs, verified uploads, immutable asset storage and staging cleanup passed the [PostgreSQL and MinIO checks](TEST-PLAN.md). Formal closure remains subject to the applicable shared Scene v1 review under TASK-02. Post-job photo retention follows the actual job lifecycle when available. See the [manual design](TASK-04-MANUAL-DESIGN.md) and [owner-approved direction](TASK-04-REMAINING-PROPOSAL.md).
+
+Local development and backend acceptance use the main [Compose configuration](../compose.yml), which initializes private storage and provides a shared backend test runner.
 
 **TASK-03 status — closed on 2026-12-12 at the owner's direction, with verification outstanding.** A first Google sign-in reached the success redirect and created an identity in the local environment. Automated auth tests cover controlled first and returning identity flows, replay, deactivation, CSRF, deleted session, nonce and limiter responses. Full T-01 acceptance remains pending. In future load and integration testing, verify concurrent callbacks and account creation on PostgreSQL, Redis limits with many accounts sharing an IP, and limit behavior under load. Verify real returning sign-in, authenticated logout, session expiry and deactivation. TASK-04 must verify cross-account project and asset access. TASK-10 must verify trusted proxy configuration, client IP handling and deployment-specific limits. Connect the success and failure destinations when the browser app is available. Record test results and ownership before public acceptance.
 
