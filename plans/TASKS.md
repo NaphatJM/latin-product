@@ -1,6 +1,10 @@
 # Delivery tasks
 
-Each task is proposed future work. Start backend work with TASK-03 while TASK-01 and TASK-02 are on hold. Scene-dependent work still requires Scene v1. Read its feature spec and linked cases before starting. Evidence and approved decision values are deliverables for gated tasks. A dash means no prior task dependency.
+Tasks are proposed future work unless a status is recorded below. TASK-01 and TASK-02 are on hold. Scene-dependent work still requires Scene v1. Read its feature spec and linked cases before starting. Evidence and approved decision values are deliverables for gated tasks. A dash means no prior task dependency.
+
+The proposed remaining authentication implementation and verification work is detailed in [TASK-03 completion design](AUTH-COMPLETION-DESIGN.md). Its limits and deployment-specific values require validation before public release.
+
+**TASK-03 status — closed on 2026-12-12 at the owner's direction, with verification outstanding.** A first Google sign-in reached the success redirect and created an identity in the local environment. Automated auth tests cover controlled first and returning identity flows, replay, deactivation, CSRF, deleted session, nonce and limiter responses. Full T-01 acceptance remains pending. In future load and integration testing, verify concurrent callbacks and account creation on PostgreSQL, Redis limits with many accounts sharing an IP, and limit behavior under load. Verify real returning sign-in, authenticated logout, session expiry and deactivation. TASK-04 must verify cross-account project and asset access. TASK-10 must verify trusted proxy configuration, client IP handling and deployment-specific limits. Connect the success and failure destinations when the browser app is available. Record test results and ownership before public acceptance.
 
 | Task | Description | Requirements | Specs | Depends on | Deliverables | Acceptance | Verification |
 | --- | --- | --- | --- | --- | --- | --- | --- |

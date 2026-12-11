@@ -13,6 +13,9 @@ dependencies = [
     "whitenoise>=6.12.0",
     "celery>=5.7.0",
     "redis>=8.2.0",
+    "google-auth>=2.63.5",
+    "requests>=2.34.2",
+    "packaging>=26.4",
 ]
 
 [dependency-groups]

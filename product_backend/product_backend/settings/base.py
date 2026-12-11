@@ -132,6 +132,11 @@ LOGGING: dict[str, Any] = {
         'console': {'level': 'DEBUG', 'class': 'logging.StreamHandler', 'formatter': 'standard'},
     },
     'loggers': {
+        'auth': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
         'django': {
             'handlers': ['console'],
             'level': 'WARN',

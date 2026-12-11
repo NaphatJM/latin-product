@@ -23,6 +23,9 @@ INSTALLED_APPS += [
 ]
 
 AUTH_USER_MODEL = 'users.User'
+GOOGLE_CLIENT_ID = configs.str('GOOGLE_CLIENT_ID', default='')
+GOOGLE_CLIENT_SECRET = configs.str('GOOGLE_CLIENT_SECRET', default='')
+GOOGLE_REDIRECT_URI = configs.str('GOOGLE_REDIRECT_URI', default='')
 
 # django-extensions is a dev dependency; production images install without it.
 import_app('django_extensions', INSTALLED_APPS)
@@ -41,6 +44,7 @@ if DEBUG:
 # Celery settings
 CELERY_BROKER_URL = configs.str('REDIS_URL', default='redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = configs.str('REDIS_URL', default='redis://localhost:6379/0')
+AUTH_RATE_LIMIT_REDIS_URL = configs.str('AUTH_RATE_LIMIT_REDIS_URL', default=CELERY_BROKER_URL)
 
 # Message settings
 CELERY_ACCEPT_CONTENT = ['json']

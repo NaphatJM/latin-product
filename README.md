@@ -16,6 +16,12 @@ The current scope is a proof of concept with Sign in with Google and authorized 
 
 For scaffold prerequisites, installation, migration and development commands, see [backend README](product_backend/README.md). The backend declares environment settings in [.env.example](product_backend/.env.example). Browser, AI and storage bootstrap commands will be established in their implementation tasks. Provider credentials belong in runtime secret configuration.
 
+## Local Docker Compose
+
+From the repository root, copy `.env.example` to `.env`, then run `docker compose up --build -d`. Compose starts PostgreSQL, Redis, the Django API and a Celery worker, and applies database migrations before starting the app. The API is available at `http://localhost:8000/`. Data persists in Docker volumes. View logs with `docker compose logs -f` and stop services with `docker compose down`.
+
+For Google sign-in, set `DJANGO_GOOGLE_CLIENT_ID`, `DJANGO_GOOGLE_CLIENT_SECRET` and `DJANGO_GOOGLE_REDIRECT_URI` in the shell or a root `.env` file before starting Compose. Register the same callback URI with the Google OAuth client. This Compose configuration is intended for local development.
+
 ## Repository entry points
 
 | Path | Purpose |

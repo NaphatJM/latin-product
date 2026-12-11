@@ -4,6 +4,8 @@ Run unit checks for validators, transform serialization, state transitions, quot
 
 ## Cases
 
+TASK-03 was closed at the owner's direction with T-01 still pending. The local first Google sign-in created an identity. The remaining authentication, concurrency, shared-IP load and deployment checks are recorded in [TASKS.md](TASKS.md) and [AUTH-COMPLETION-DESIGN.md](AUTH-COMPLETION-DESIGN.md). Complete cross-account checks when TASK-04 resources exist and proxy checks under TASK-10.
+
 | ID | Layer | Procedure | Pass condition |
 | --- | --- | --- | --- |
 | T-01 | API / security | Sign in twice with one Google identity and once with another. Reject invalid or replayed callbacks. Exercise logout, session expiry, account deactivation, cross-account list/ID/URL operations and CSRF-less writes. | Repeat sign-in resolves the same local user. Callback failures create no account or session. Logout and expiry deny private access. Deactivation denies the next private request. Cross-account accesses return 404 or scoped lists. |
