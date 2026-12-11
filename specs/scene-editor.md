@@ -2,15 +2,15 @@
 
 ## Overview and business objective
 
-Let users refine a generated room and return to their saved work. The requirements are FR-005, FR-006, NFR-006. See [SPEC.md](../SPEC.md).
+Let users arrange real products in an empty or templated room and return to saved work. The requirements are FR-005, FR-006, NFR-006. See [SPEC.md](../SPEC.md).
 
 ## Actors, permissions and preconditions
 
-Owner can load and save. Active users can browse the approved catalog. A complete scene has been published, or a manifest fixture is available during PoC.
+Owner can load and save. Active users can browse the approved catalog. A valid scene is available from manual creation, photo reconstruction, or a copied template.
 
 ## Main workflow
 
-Load manifest and assets. Inspect or select an object, move/rotate/scale it, add an approved asset or remove furniture. Undo and redo edits in session. Save against the loaded revision, then reopen.
+Load manifest and assets. Inspect or select an object, move or rotate it, drag in a catalog product, or remove an instance. Placed products keep the variant’s recorded dimensions. Undo and redo edits in session. Save against the loaded revision, then reopen.
 
 ## Alternative workflows
 
@@ -18,7 +18,7 @@ Keyboard-accessible object list and transform inputs provide essential actions o
 
 ## Inputs, outputs and validation
 
-Input is a typed manifest, catalog IDs and validated object list. Output is a new immutable revision. Use stable IDs and finite vectors. Preserve the room shell and calibration flag. Treat selection, viewport and undo stack as session state. Group a transform gesture into one undo operation.
+Input is a typed manifest, catalog product and asset references and a validated object list. Output is a new immutable revision. Use stable IDs and finite vectors. Preserve the room shell and calibration flag. Treat selection, viewport and undo stack as session state. Group a transform gesture into one undo operation.
 
 ## Business logic, errors and edge cases
 
@@ -30,9 +30,10 @@ Use the entity definitions in [DATABASE.md](../docs/DATABASE.md) and the Scenes 
 
 ## Acceptance criteria
 
-Every editor action works on a fixture and is keyboard operable through controls where applicable. Saved transforms survive reload. Concurrent clients get one winner and one recoverable conflict. The approved scene budget is tested on the target browser matrix. See T-07 in [TEST-PLAN.md](../plans/TEST-PLAN.md).
+Manual, reconstructed and template-based scenes can all load and accept new catalog items. Every editor action works on a fixture and is keyboard operable through controls where applicable. Saved transforms survive reload. Concurrent clients get one winner and one recoverable conflict. The approved scene budget is tested on the target browser matrix. See T-07 in [TEST-PLAN.md](../plans/TEST-PLAN.md).
 
 ## Related specifications
 
 - [Reconstruction jobs](reconstruction-jobs.md)
-- [GLB export](glb-export.md)
+- [Catalog and templates](catalog-and-templates.md)
+- [Sharing](sharing.md)

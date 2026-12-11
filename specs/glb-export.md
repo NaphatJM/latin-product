@@ -1,5 +1,7 @@
 # GLB Export
 
+Status: deferred candidate (FR-007, OQ-007). The PoC shares a rendered image and a browser link under [sharing](sharing.md). This specification records a possible owner-only download feature.
+
 ## Overview and business objective
 
 Provide a portable GLB of an exact saved layout. The requirements are FR-007. See [SPEC.md](../SPEC.md).
@@ -30,7 +32,7 @@ Use the entity definitions in [DATABASE.md](../docs/DATABASE.md) and the Exports
 
 ## Acceptance criteria
 
-Export revision 1 while revision 2 changes a transform. Reopen the GLB in the browser loader and approved target viewer and compare geometry, materials, node identity and transforms with revision 1. A second user receives no URL. See T-08 in [TEST-PLAN.md](../plans/TEST-PLAN.md).
+Export revision 1 while revision 2 changes a transform. Reopen the GLB in the browser loader and approved target viewer and compare geometry, materials, node identity and transforms with revision 1. A second user receives no URL. See deferred case T-08 in [TEST-PLAN.md](../plans/TEST-PLAN.md).
 
 ## Related specifications
 

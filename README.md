@@ -1,8 +1,8 @@
-# 3D Room Reconstruction Web Platform
+# 3D Room Planner
 
-Turn one room photo into an editable browser scene with a room shell and separate 3D furniture. The platform helps a pilot user start a layout without modeling each item manually. It supports background reconstruction, object editing, revisioned saves and GLB export.
+Plan a room in 3D with real products curated from online retailers and local shops. Start with an empty room drawn to entered dimensions or generate an empty room shell from one photo. Arrange products in a private project, start from a template, and share an image or a link with a product list that others can use to find the items or copy the design.
 
-The pilot is internal and operator-provisioned. The project is at the specification and technical feasibility stage. The repository contains a Django backend scaffold under `product_backend/`. Product workflows described here are planned.
+The current scope is a proof of concept using demo accounts and authorized fixtures. Guests can open a shared link. Editing and simulated checkout require sign-in. Checkout demonstrates one payment confirmation for a multi-shop cart with no real charge or supplier order. The repository contains a Django backend scaffold under `product_backend/`. Product workflows described here are planned.
 
 ## Technology and setup
 

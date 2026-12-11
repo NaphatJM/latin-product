@@ -1,6 +1,6 @@
 # Proposed API contract
 
-Prefix `/api/v1/`. Use JSON, ISO 8601 UTC timestamps, opaque identifiers, and Django session cookies on the same origin. Require CSRF for cookie-authenticated writes and for login. Bootstrap CSRF before first write. Requests below omit the prefix. All private resource operations require an active account and owner access by default. Operator provisioning uses controlled Django administration.
+Prefix `/api/v1/`. Use JSON, ISO 8601 UTC timestamps, opaque identifiers, and Django session cookies on the same origin. Require CSRF for cookie-authenticated writes and for login. Bootstrap CSRF before first write. Requests below omit the prefix. All private resource operations require an active account and owner access. The explicit guest share projection has its own read boundary. Route and shape details below are proposals subject to the gates in SPEC.md. Operator provisioning uses controlled Django administration.
 
 ## Auth
 
@@ -18,12 +18,13 @@ Prefix `/api/v1/`. Use JSON, ISO 8601 UTC timestamps, opaque identifiers, and Dj
 | Method and path | Input | Success |
 | --- | --- | --- |
 | POST `/projects/` | `{name}` nonblank string | 201 `Project` |
+| POST `/projects/{id}/manual-scene/` | Proposed shape and dimension payload, e.g. rectangle width and length or an L-shaped footprint | 201 scene manifest with empty object list |
 | GET `/projects/` | Optional `cursor`, `limit` | 200 page of `Project` |
 | GET `/projects/{id}/` | UUID | 200 `Project` |
 | POST `/uploads/` | `{project_id, media_type, bytes}` | 201 `{id, upload_url, required_headers, expires_at}` |
 | POST `/uploads/{id}/complete/` | UUID | 200 `{asset_id, status: "verified"}` |
 
-`Project` has `id`, `name`, nullable `current_scene_id`, and `updated_at`. Upload size is a positive integer. Pilot types are JPEG, PNG and WebP subject to decoder validation. Upload completion is replay-safe after successful verification and verifies actual stored bytes. Use scoped upload URLs only for the indicated method and headers.
+`Project` has `id`, `name`, nullable `current_scene_id`, and `updated_at`. Upload size is a positive integer. PoC types are JPEG, PNG and WebP subject to decoder validation. Upload completion is replay-safe after successful verification and verifies actual stored bytes. Use scoped upload URLs only for the indicated method and headers.
 
 ## Jobs
 
@@ -46,12 +47,11 @@ Consent requests carry a disclosure version string and a nonempty list of provid
 | --- | --- | --- |
 | GET `/scenes/{id}/` | UUID | 200 `{manifest, asset_urls}` |
 | PATCH `/scenes/{id}/` | `{base_revision, objects}` with the complete editable object list | 200 `{manifest}` |
-| GET `/assets/` | Optional `cursor`, `limit`; approved catalog only | 200 page of `{id, name, category, preview_url?}` |
 | GET `/assets/{id}/download/` | Referenced authorized asset or approved catalog UUID | 200 `{url, expires_at}` |
 
-`asset_urls` maps asset UUID strings to `{url, expires_at}`. A stale save returns 409 `revision_conflict` with `current_revision` in error details. Server assigns the next revision and preserves the room shell and calibration metadata.
+`asset_urls` maps asset UUID strings to `{url, expires_at}`. A stale save returns 409 `revision_conflict` with `current_revision` in error details. Server assigns the next revision and preserves room geometry, source and calibration metadata. Catalog objects refer to a variant as well as its approved model. The server validates product identity and size.
 
-### Manifest v1
+### Proposed manifest
 
 ```json
 {
@@ -61,12 +61,13 @@ Consent requests carry a disclosure version string and a nonempty list of provid
   "units": "meter",
   "scale_calibrated": false,
   "up_axis": "Y",
-  "room": {"background_asset_id": "10000000-0000-4000-8000-000000000002"},
+  "room": {"source": "photo", "background_asset_id": "10000000-0000-4000-8000-000000000002"},
   "objects": [
     {
       "id": "10000000-0000-4000-8000-000000000003",
       "name": "Chair",
       "category": "furniture",
+      "product_variant_id": "10000000-0000-4000-8000-000000000005",
       "asset_id": "10000000-0000-4000-8000-000000000004",
       "transform": {"position": [0, 0, 0], "rotation": [0, 0, 0], "scale": [1, 1, 1]}
     }
@@ -74,9 +75,35 @@ Consent requests carry a disclosure version string and a nonempty list of provid
 }
 ```
 
-Object ID is a stable UUID, unique within the snapshot. Each vector contains exactly three finite numbers. Rotation uses radians in XYZ order. Scale components must be positive. Names and categories are strings. Every asset reference must have the correct scope and validated GLB type.
+This example shows a photo-derived room after product placement. Initial photo results have an empty object list. Manual rooms use entered dimensions, with the shape payload and support for a generated shell asset to be reviewed under OQ-006. Template and share copies retain the room geometry and provenance metadata needed by the editor. Object ID is a stable UUID, unique within the snapshot. Each vector contains exactly three finite numbers. Rotation uses radians in XYZ order. Scale components must be positive. Names and categories are strings. Every asset reference must have the correct scope and validated GLB type.
 
-## Exports
+## Catalog, templates and sharing
+
+| Method and path | Input | Success |
+| --- | --- | --- |
+| GET `/catalog/products/` | Optional style, category and pagination filters | 200 page of approved variants with dimensions, model references and seller sources |
+| GET `/templates/` | Optional style, room type and pagination filters | 200 page of team starter templates |
+| POST `/templates/{id}/copy/` | Optional new project name | 201 owned project seeded from a starter template |
+| POST `/scenes/{id}/shares/` | Saved revision, layout or template type, and title/style/room type for templates | 201 share identifier and view URL |
+| GET `/shares/{token}/` | Share token, guest read | 200 share-safe design, presentation assets and product list |
+| POST `/shares/{token}/copy/` | Optional new project name, active session | 201 owned project seeded from the published design |
+| DELETE `/shares/{token}/` | Active owner session | 204 revoked |
+
+A render of the saved layout can be generated from the authorized browser view for image sharing. Resolve shared assets through share authorization or use approved catalog presentation assets. The share response excludes private identifiers used to fetch uploads and jobs.
+
+## Cart and simulated checkout
+
+| Method and path | Input | Success |
+| --- | --- | --- |
+| GET `/cart/` | Active session | 200 own demo cart with server-derived totals |
+| PUT `/cart/items/{variant_id}/` | Quantity, with zero removing the line | 200 updated cart |
+| POST `/cart/checkout/` | Idempotency key and reviewed cart version | 201 single simulated confirmation or 200 replay |
+
+The confirmation contains demo status, lines and a combined fixture total. Reject stale cart versions, empty carts and unavailable demo listings. A direct store visit is not a checkout operation.
+
+## GLB exports (deferred)
+
+These routes describe the FR-007 candidate and are outside the PoC demo contract.
 
 | Method and path | Input | Success |
 | --- | --- | --- |
@@ -90,6 +117,6 @@ Object ID is a stable UUID, unique within the snapshot. Each vector contains exa
 
 Errors use `{"error":{"code":"revision_conflict","message":"The scene revision changed.","details":{"current_revision":4},"request_id":"..."}}`. Omit sensitive details. Use 400 for schema validation, 401 for missing or invalid sessions, 403 for CSRF or permitted resource with prohibited action, 404 for absent or out-of-scope resources, 409 for state conflicts, 413 for size limits, 415 for unsupported format, 422 for decoded media or scene validation, 429 for request limits with Retry-After when known, and 503 for temporarily unavailable service capacity. Use stable domain codes such as `consent_required`, `invalid_media` and `export_not_ready`. The API describes provider exhaustion through durable job status once accepted.
 
-Pages return `{items, next_cursor}` with a nullable opaque cursor. Projects and jobs sort newest first by their indicated timestamps and ID, and catalog assets by ID. No client-defined filtering or sorting in MVP. Validate cursor and clamp page size to configured bounds. Approve upload, page size and rate settings in the linked OQs. Produce and validate OpenAPI during TASK-09.
+Pages return `{items, next_cursor}` with a nullable opaque cursor. Projects and jobs sort newest first by their indicated timestamps and ID, and catalog variants by ID. Allow only the documented filters. Validate cursor and clamp page size to configured bounds. Approve upload, page size and rate settings in the linked OQs. Produce and validate OpenAPI during TASK-09.
 
 See [security](SECURITY.md), [business rules](BUSINESS-LOGIC.md) and [database](DATABASE.md).

@@ -6,6 +6,14 @@ Use existing Django account administration with separate operator and participan
 
 Check ownership through the parent project before resource reads, mutations and signed URL issuance. Use the same generic 404 for absent and out-of-scope resource IDs. Apply the policy to nested resources, list results, worker credentials and storage keys. Scope worker identities to assigned work and allowed artifact locations.
 
+### Published design links
+
+A guest can view only the published projection and its approved share assets and product sources. Resolve the layout through a share-specific identifier and check its availability on each read. Keep source photos, jobs, owner metadata and private storage URLs outside the projection. After revocation deny new requests for the share. Enforce an active session for copies, edits and checkout. Treat product URLs and seller contact fields as curated external content.
+
+### Checkout demo
+
+Isolate the simulation from payment, fulfillment and supplier integrations. Use fixture pricing and test accounts. Collect no payment credentials or shipping addresses and label the flow and confirmation as simulated.
+
 ## Media and provider boundaries
 
 - Validate decoded type, content length, pixel count and decompression limits. Strip unnecessary metadata before provider use. Treat images, meshes and provider outputs as untrusted.
@@ -18,4 +26,4 @@ Check ownership through the parent project before resource reads, mutations and 
 
 Load secrets from managed runtime configuration. Keep credentials, signed URLs, real images and raw provider responses out of logs. Rate-limit sign-in, uploads and job submission by appropriate account or network boundary. Bound media, request, worker and provider usage. Limit provider access to approved destinations. Record operator actions, consent, provider dispatch outcome, job lifecycle and private URL issuance using actor/resource IDs, timestamps, outcome and correlation ID. Restrict audit access and review access-control, CSRF, file-validation, credential-handling and egress risks using OWASP principles.
 
-Verify access denials with two independent accounts. Also test CSRF, deactivated sessions, expiry and scope of signed URLs, file validation, provider consent denial, retention and log redaction. See [test plan](../plans/TEST-PLAN.md).
+Verify access denials with two independent accounts. Also test CSRF, deactivated sessions, expiry and scope of signed URLs, file validation, provider consent denial, retention and log redaction. Exercise the guest link, revocation, copy permissions and mock checkout isolation. See [test plan](../plans/TEST-PLAN.md).
