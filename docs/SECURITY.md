@@ -1,0 +1,21 @@
+# Security and privacy requirements
+
+## Identity and access
+
+Use existing Django account administration with separate operator and participant permissions. Use framework-managed password hashing and session rotation, HTTPS cookies with Secure, HttpOnly and an explicit SameSite policy, plus CSRF verification on cookie-authenticated writes. Deactivation takes effect on subsequent product requests. Restrict and audit operator provisioning. Use generic authentication failures and rate-limit attempts.
+
+Check ownership through the parent project before resource reads, mutations and signed URL issuance. Use the same generic 404 for absent and out-of-scope resource IDs. Apply the policy to nested resources, list results, worker credentials and storage keys. Scope worker identities to assigned work and allowed artifact locations.
+
+## Media and provider boundaries
+
+- Validate decoded type, content length, pixel count and decompression limits. Strip unnecessary metadata before provider use. Treat images, meshes and provider outputs as untrusted.
+- Enforce supported GLB structure, finite geometry, approved asset budgets and embedded dependencies. Reject unsafe references and URLs outside configured provider or storage allowlists.
+- Use TLS, private artifact buckets, least-privilege storage principals and expiring URLs scoped to operation and key. Keep separate staging and published object locations. Restrict storage CORS to the approved web origin.
+- For PoC, use authorized fixtures and record permissions for outbound use. For real pilot images, record affirmative consent for an approved provider and disclosed data scope. Recheck authorization before every outbound call, including retries and fallback. If no approved route is available, stop before disclosure and return a safe error.
+- Enforce the approved lifecycle for source media, intermediates, consent records, audit logs and exports. OQ-003 gates use of real pilot imagery.
+
+## Secrets, abuse controls and audit
+
+Load secrets from managed runtime configuration. Keep credentials, signed URLs, real images and raw provider responses out of logs. Rate-limit sign-in, uploads and job submission by appropriate account or network boundary. Bound media, request, worker and provider usage. Limit provider access to approved destinations. Record operator actions, consent, provider dispatch outcome, job lifecycle and private URL issuance using actor/resource IDs, timestamps, outcome and correlation ID. Restrict audit access and review access-control, CSRF, file-validation, credential-handling and egress risks using OWASP principles.
+
+Verify access denials with two independent accounts. Also test CSRF, deactivated sessions, expiry and scope of signed URLs, file validation, provider consent denial, retention and log redaction. See [test plan](../plans/TEST-PLAN.md).

@@ -1,0 +1,95 @@
+# Proposed API contract
+
+Prefix `/api/v1/`. Use JSON, ISO 8601 UTC timestamps, opaque identifiers, and Django session cookies on the same origin. Require CSRF for cookie-authenticated writes and for login. Bootstrap CSRF before first write. Requests below omit the prefix. All private resource operations require an active account and owner access by default. Operator provisioning uses controlled Django administration.
+
+## Auth
+
+| Method and path | Input | Success |
+| --- | --- | --- |
+| GET `/auth/csrf/` | None | 204 and CSRF cookie |
+| POST `/auth/login/` | `{username, password}` strings | 200 `User` and rotated session cookie |
+| POST `/auth/logout/` | None | 204 and invalidated session |
+| GET `/auth/me/` | None | 200 `User` |
+
+`User` has `id` (opaque string) and `username` (string). Invalid credentials return a generic 401.
+
+## Projects and uploads
+
+| Method and path | Input | Success |
+| --- | --- | --- |
+| POST `/projects/` | `{name}` nonblank string | 201 `Project` |
+| GET `/projects/` | Optional `cursor`, `limit` | 200 page of `Project` |
+| GET `/projects/{id}/` | UUID | 200 `Project` |
+| POST `/uploads/` | `{project_id, media_type, bytes}` | 201 `{id, upload_url, required_headers, expires_at}` |
+| POST `/uploads/{id}/complete/` | UUID | 200 `{asset_id, status: "verified"}` |
+
+`Project` has `id`, `name`, nullable `current_scene_id`, and `updated_at`. Upload size is a positive integer. Pilot types are JPEG, PNG and WebP subject to decoder validation. Upload completion is replay-safe after successful verification and verifies actual stored bytes. Use scoped upload URLs only for the indicated method and headers.
+
+## Jobs
+
+| Method and path | Input | Success |
+| --- | --- | --- |
+| POST `/projects/{id}/consents/` | `{disclosure_version, provider_ids}` and affirmative user action | 201 `{id, granted_at}` |
+| POST `/projects/{id}/jobs/` | `Idempotency-Key` header, `{source_asset_id, consent_id?}` | 202 `Job` with status URL in Location |
+| GET `/jobs/{id}/` | UUID | 200 `Job` |
+| GET `/projects/{id}/jobs/` | Optional `cursor`, `limit` | 200 page of `Job` |
+| POST `/jobs/{id}/retry/` | `Idempotency-Key` and optional `{consent_id}` | 202 linked `Job` with Location |
+| POST `/jobs/{id}/cancel/` | UUID | 202 `Job` or 200 when already cancelled |
+
+`Job` has `id`, `project_id`, `status` (business state enum), nullable `stage_key`, nullable integer `progress` from 0 to 100, nullable `scene_id`, nullable `retry_of_id`, `created_at`, and nullable `error` using the error object below. Same owner, target, idempotency key and canonical request replay the original job. Key reuse with a different operation or request returns 409 within the project. Service records an immutable configuration derived from the approved pipeline profile. Additional tuning fields require PoC evidence before exposure.
+
+Consent requests carry a disclosure version string and a nonempty list of provider ID strings selected from the server-approved disclosure. The service derives the approved data classes and configuration from that disclosure and records the effective scope. Consent withdrawal channel and treatment of data already sent are gated by OQ-003.
+
+## Scenes and assets
+
+| Method and path | Input | Success |
+| --- | --- | --- |
+| GET `/scenes/{id}/` | UUID | 200 `{manifest, asset_urls}` |
+| PATCH `/scenes/{id}/` | `{base_revision, objects}` with the complete editable object list | 200 `{manifest}` |
+| GET `/assets/` | Optional `cursor`, `limit`; approved catalog only | 200 page of `{id, name, category, preview_url?}` |
+| GET `/assets/{id}/download/` | Referenced authorized asset or approved catalog UUID | 200 `{url, expires_at}` |
+
+`asset_urls` maps asset UUID strings to `{url, expires_at}`. A stale save returns 409 `revision_conflict` with `current_revision` in error details. Server assigns the next revision and preserves the room shell and calibration metadata.
+
+### Manifest v1
+
+```json
+{
+  "schema_version": 1,
+  "scene_id": "10000000-0000-4000-8000-000000000001",
+  "revision": 1,
+  "units": "meter",
+  "scale_calibrated": false,
+  "up_axis": "Y",
+  "room": {"background_asset_id": "10000000-0000-4000-8000-000000000002"},
+  "objects": [
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "name": "Chair",
+      "category": "furniture",
+      "asset_id": "10000000-0000-4000-8000-000000000004",
+      "transform": {"position": [0, 0, 0], "rotation": [0, 0, 0], "scale": [1, 1, 1]}
+    }
+  ]
+}
+```
+
+Object ID is a stable UUID, unique within the snapshot. Each vector contains exactly three finite numbers. Rotation uses radians in XYZ order. Scale components must be positive. Names and categories are strings. Every asset reference must have the correct scope and validated GLB type.
+
+## Exports
+
+| Method and path | Input | Success |
+| --- | --- | --- |
+| POST `/scenes/{id}/exports/` | `{revision, format: "glb"}` | 202 `Export` for accepted work or 200 for an existing terminal export |
+| GET `/exports/{id}/` | UUID | 200 `Export` |
+| GET `/exports/{id}/download/` | UUID | 200 `{url, expires_at}` for ready export |
+
+`Export` includes `id`, `scene_id`, `revision`, `format`, `status` in PENDING/RUNNING/READY/FAILED and nullable `error`. Requests are deduplicated by scene revision and format. Recover transient operations within an approved bounded execution budget.
+
+## Errors, pagination and limits
+
+Errors use `{"error":{"code":"revision_conflict","message":"The scene revision changed.","details":{"current_revision":4},"request_id":"..."}}`. Omit sensitive details. Use 400 for schema validation, 401 for missing or invalid sessions, 403 for CSRF or permitted resource with prohibited action, 404 for absent or out-of-scope resources, 409 for state conflicts, 413 for size limits, 415 for unsupported format, 422 for decoded media or scene validation, 429 for request limits with Retry-After when known, and 503 for temporarily unavailable service capacity. Use stable domain codes such as `consent_required`, `invalid_media` and `export_not_ready`. The API describes provider exhaustion through durable job status once accepted.
+
+Pages return `{items, next_cursor}` with a nullable opaque cursor. Projects and jobs sort newest first by their indicated timestamps and ID, and catalog assets by ID. No client-defined filtering or sorting in MVP. Validate cursor and clamp page size to configured bounds. Approve upload, page size and rate settings in the linked OQs. Produce and validate OpenAPI during TASK-09.
+
+See [security](SECURITY.md), [business rules](BUSINESS-LOGIC.md) and [database](DATABASE.md).
