@@ -30,6 +30,8 @@ flowchart LR
 
 The public photo demo uses a mock worker and approved fixtures through the durable queue and scene validation flow. The separate CUDA runtime and provider adapters belong to the Real AI track.
 
+The [Room Studio integration analysis](plans/ROOM-STUDIO-INTEGRATION.md) maps the AI team's browser prototype and supplied GLB to the proposed contracts across projects, scenes, catalog, sharing and simulated checkout.
+
 ## Data flow and recovery
 
 The client requests a scoped upload. The backend verifies the stored object and records its immutable identity. Job submission commits the job and outbox together. Workers lease jobs and write validated stage artifacts with compatibility metadata. Publication verifies lease, scope and manifest inside one transaction, creates the first revision and marks the job successful. The browser saves a new immutable revision with a base revision check. Manual creation and template copies create their initial revisions independently of reconstruction. Published links resolve a pinned revision through a guest-facing projection.

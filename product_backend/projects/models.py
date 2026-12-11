@@ -22,6 +22,7 @@ class Project(models.Model):
 class Scene(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='scenes')
+    job = models.OneToOneField('Job', null=True, blank=True, on_delete=models.RESTRICT, related_name='scene')
     current_revision = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -76,3 +77,97 @@ class UploadSession(models.Model):
 
     def __str__(self) -> str:
         return str(self.pk)
+
+
+class JobStatus(models.TextChoices):
+    PENDING = 'PENDING'
+    QUEUED = 'QUEUED'
+    RUNNING = 'RUNNING'
+    WAITING_PROVIDER = 'WAITING_PROVIDER'
+    RETRYING = 'RETRYING'
+    VALIDATING = 'VALIDATING'
+    SUCCEEDED = 'SUCCEEDED'
+    FAILED = 'FAILED'
+    CANCELLING = 'CANCELLING'
+    CANCELLED = 'CANCELLED'
+
+
+class Job(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='jobs')
+    source_asset = models.ForeignKey(Asset, on_delete=models.PROTECT)
+    retry_of = models.ForeignKey('self', null=True, blank=True, on_delete=models.RESTRICT)
+    configuration = models.JSONField()
+    status = models.CharField(max_length=16, choices=JobStatus, default=JobStatus.PENDING)
+    stage_key = models.TextField(null=True)  # noqa: DJ001 - nullable in the database contract
+    progress = models.PositiveSmallIntegerField(null=True)
+    request_key = models.TextField()
+    request_hash = models.CharField(max_length=64)
+    lease_until = models.DateTimeField(null=True)
+    fence = models.PositiveBigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True)
+    finished_at = models.DateTimeField(null=True)
+    error_code = models.TextField(null=True)  # noqa: DJ001 - nullable in the database contract
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['project', 'request_key'], name='unique_project_job_request'),
+            models.CheckConstraint(condition=models.Q(status__in=JobStatus.values), name='job_known_status'),
+            models.CheckConstraint(
+                condition=models.Q(status=JobStatus.SUCCEEDED, progress=100, progress__isnull=False)
+                | (~models.Q(status=JobStatus.SUCCEEDED) & models.Q(progress__lt=100))
+                | (~models.Q(status=JobStatus.SUCCEEDED) & models.Q(progress__isnull=True)),
+                name='job_progress_publication_range',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['project', '-created_at', '-id']),
+            models.Index(fields=['status', 'lease_until']),
+        ]
+
+    def __str__(self) -> str:
+        return str(self.pk)
+
+
+class JobStage(models.Model):
+    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='stages')
+    stage_key = models.TextField()
+    attempt = models.PositiveIntegerField()
+    compatibility_hash = models.CharField(max_length=64)
+    status = models.TextField()
+    artifact = models.ForeignKey(Asset, null=True, on_delete=models.PROTECT)
+    metrics = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['job', 'stage_key', 'attempt'], name='unique_job_stage_attempt'),
+        ]
+        indexes = [models.Index(fields=['job', 'stage_key', 'compatibility_hash', 'status'])]
+
+    def __str__(self) -> str:
+        return f'{self.job_id}:{self.stage_key}:{self.attempt}'
+
+
+class DispatchOutbox(models.Model):
+    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='dispatches')
+    dispatch_number = models.PositiveIntegerField()
+    available_at = models.DateTimeField()
+    sent_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['job', 'dispatch_number'], name='unique_job_dispatch_number'),
+        ]
+        indexes = [
+            models.Index(
+                fields=['available_at'],
+                condition=models.Q(sent_at__isnull=True),
+                name='outbox_unsent_available_idx',
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f'{self.job_id}:{self.dispatch_number}'

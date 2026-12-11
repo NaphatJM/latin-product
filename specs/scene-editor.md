@@ -28,6 +28,8 @@ Reject inaccessible assets, duplicate IDs and invalid transforms. A save in flig
 
 Use the entity definitions in [DATABASE.md](../docs/DATABASE.md) and the Scenes and assets section of [API.md](../docs/API.md).
 
+See the proposed [scene persistence design](../plans/SCENE-PERSISTENCE-DESIGN.md) for browser state, revision writes, authorized asset delivery and reopen behavior.
+
 ## Acceptance criteria
 
 Manual, reconstructed and template-based scenes can all load and accept new catalog items. Every editor action works on a fixture and is keyboard operable through controls where applicable. Saved transforms survive reload. Concurrent clients get one winner and one recoverable conflict. The approved scene budget is tested on the target browser matrix. See T-07 in [TEST-PLAN.md](../plans/TEST-PLAN.md).
