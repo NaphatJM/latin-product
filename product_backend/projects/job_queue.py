@@ -90,25 +90,46 @@ def finish_job_cancellation(job_id: UUID, fence: int | None = None) -> bool:
 
 
 @transaction.atomic
+def recover_unclaimed_dispatch(job_id: UUID, claim_timeout: timedelta, deadline: timedelta, backoffs: tuple[timedelta, ...]) -> bool:
+    """Replace an acknowledged but unclaimed dispatch within caller-supplied limits."""
+    if claim_timeout <= timedelta() or deadline <= timedelta() or any(delay < timedelta() for delay in backoffs):
+        raise ValueError('Invalid recovery limits.')
+    job = Job.objects.select_for_update().filter(pk=job_id, status=JobStatus.QUEUED).first()
+    if job is None:
+        return False
+    dispatch = job.dispatches.order_by('-dispatch_number').first()
+    now = timezone.now()
+    if dispatch is None or dispatch.sent_at is None or dispatch.sent_at + claim_timeout > now:
+        return False
+    reschedule_or_fail(job, dispatch.dispatch_number, deadline, backoffs)
+    return True
+
+
+@transaction.atomic
 def recover_expired_run(job_id: UUID, deadline: timedelta, backoffs: tuple[timedelta, ...]) -> bool:
     """Reschedule a lost running job within caller-supplied execution limits."""
     if deadline <= timedelta() or any(delay < timedelta() for delay in backoffs):
         raise ValueError('Invalid recovery limits.')
-    job = Job.objects.select_for_update().filter(pk=job_id, status=JobStatus.RUNNING).first()
+    job = Job.objects.select_for_update().filter(pk=job_id, status__in=(JobStatus.RUNNING, JobStatus.VALIDATING)).first()
     now = timezone.now()
     if job is None or job.lease_until is None or job.lease_until > now:
         return False
     dispatch = job.dispatches.order_by('-dispatch_number').first()
     if dispatch is None:
         raise ValueError('A claimed job must have a dispatch record.')
-    retry_index = dispatch.dispatch_number - 1
+    reschedule_or_fail(job, dispatch.dispatch_number, deadline, backoffs)
+    return True
+
+
+def reschedule_or_fail(job: Job, dispatch_number: int, deadline: timedelta, backoffs: tuple[timedelta, ...]) -> None:
+    now = timezone.now()
+    retry_index = dispatch_number - 1
     job.lease_until = None
     if 0 <= retry_index < len(backoffs) and now + backoffs[retry_index] < job.created_at + deadline:
         job.status = JobStatus.RETRYING
-        job.dispatches.create(dispatch_number=dispatch.dispatch_number + 1, available_at=now + backoffs[retry_index])
+        job.dispatches.create(dispatch_number=dispatch_number + 1, available_at=now + backoffs[retry_index])
     else:
         job.status = JobStatus.FAILED
         job.error_code = 'worker_recovery_exhausted'
         job.finished_at = now
     job.save(update_fields=['status', 'lease_until', 'finished_at', 'error_code'])
-    return True

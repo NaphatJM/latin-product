@@ -6,6 +6,8 @@ The public PoC uses an approved photo fixture and returns a prepared rectangular
 
 ## Actors, permissions and preconditions
 
+For the local Mock Photo flow, the approved synthetic reference is selected by its verified SHA-256 and resolves to the pinned empty-shell GLB. The fixture and polling contract are in the [backend handoff](../docs/BACKEND-HANDOFF.md).
+
 Owner can submit, poll, cancel and retry. A service worker may claim and process assigned jobs. Only authorized operators approve routes. Mock Photo requires an approved fixture and configured execution limits. Real AI additionally requires verified source scope and an approved pipeline profile. External calls require authorized PoC data or an approved pilot provider and recorded consent.
 
 ## Main workflow

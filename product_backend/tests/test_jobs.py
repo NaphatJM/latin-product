@@ -14,6 +14,7 @@ from projects.job_queue import claim_job
 from projects.job_queue import dispatch_job
 from projects.job_queue import finish_job_cancellation
 from projects.job_queue import recover_expired_run
+from projects.job_queue import recover_unclaimed_dispatch
 from projects.job_queue import renew_job_lease
 from projects.job_services import JobSourceError
 from projects.job_services import JobStateConflictError
@@ -117,6 +118,33 @@ def test_send_failure_replays_and_expired_worker_loses_fence(job):
 
     Job.objects.filter(pk=job.pk).update(lease_until=timezone.now() - lease)
     assert recover_expired_run(job.pk, timedelta(minutes=5), (timedelta(),))
+    job.refresh_from_db()
+    assert job.status == JobStatus.FAILED
+    assert job.finished_at is not None
+    assert job.dispatches.count() == 2
+
+
+@pytest.mark.django_db(transaction=True)
+def test_recover_acknowledged_dispatch_only_after_claim_timeout(job):
+    timeout = timedelta(seconds=30)
+    deadline = timedelta(minutes=5)
+    backoffs = (timedelta(),)
+    first = job.dispatches.create(dispatch_number=1, available_at=timezone.now())
+    with pytest.raises(ConnectionError):
+        dispatch_job(first.pk, Mock(side_effect=ConnectionError))
+    assert not recover_unclaimed_dispatch(job.pk, timeout, deadline, backoffs)
+    assert dispatch_job(first.pk, Mock())
+    assert not recover_unclaimed_dispatch(job.pk, timeout, deadline, backoffs)
+
+    job.dispatches.filter(pk=first.pk).update(sent_at=timezone.now() - timeout)
+    assert recover_unclaimed_dispatch(job.pk, timeout, deadline, backoffs)
+    assert not recover_unclaimed_dispatch(job.pk, timeout, deadline, backoffs)
+    assert claim_job(job.pk, timeout) is None
+    second = job.dispatches.get(dispatch_number=2)
+    assert dispatch_job(second.pk, Mock())
+    job.dispatches.filter(pk=second.pk).update(sent_at=timezone.now() - timeout)
+    assert recover_unclaimed_dispatch(job.pk, timeout, deadline, backoffs)
+    assert not recover_unclaimed_dispatch(job.pk, timeout, deadline, backoffs)
     job.refresh_from_db()
     assert job.status == JobStatus.FAILED
     assert job.finished_at is not None

@@ -1,15 +1,23 @@
 import hashlib
 import uuid
+from datetime import datetime
 from datetime import timedelta
 from io import BytesIO
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import Count
+from django.db.models import Exists
+from django.db.models import Max
+from django.db.models import OuterRef
+from django.db.models import Q
 from django.utils import timezone
 from PIL import Image
 
+from .models import TERMINAL_JOB_STATES
 from .models import Asset
+from .models import Job
 from .models import Project
 from .models import UploadSession
 from .upload_storage import ObjectMissingError
@@ -20,6 +28,9 @@ from .upload_storage import storage
 MAX_BYTES = 10 * 1024 * 1024
 FORMATS = {'image/jpeg': 'JPEG', 'image/png': 'PNG', 'image/webp': 'WEBP'}
 RETENTION = timedelta(hours=24)
+RAW_PHOTO_RETENTION = timedelta(days=7)
+ABANDONED_PHOTO_RETENTION = timedelta(hours=24)
+VALIDATION_ERRORS = {'upload_too_large': 413, 'upload_length_mismatch': 422, 'invalid_media': 422, 'image_dimensions_exceeded': 413}
 
 
 class UploadError(Exception):
@@ -79,8 +90,15 @@ def start_upload(owner, project_id: uuid.UUID, media_type: str, size: int):
     return session, url
 
 
-@transaction.atomic
 def complete_upload(owner, session_id: uuid.UUID) -> Asset:
+    result = finalize_upload(owner, session_id)
+    if isinstance(result, UploadError):
+        raise result
+    return result
+
+
+@transaction.atomic
+def finalize_upload(owner, session_id: uuid.UUID) -> Asset | UploadError:
     session = (
         UploadSession.objects.select_for_update(of=('self',))
         .filter(
@@ -93,9 +111,15 @@ def complete_upload(owner, session_id: uuid.UUID) -> Asset:
     if session is None or session.project_id is None:
         raise UploadError('not_found', 404)
     if session.asset_id:
-        return Asset.objects.get(pk=session.asset_id)
+        asset = Asset.objects.get(pk=session.asset_id)
+        expiry = source_expiration(asset)
+        if asset.source_deleted_at is not None or (expiry is not None and expiry <= timezone.now()):
+            raise UploadError('upload_expired', 409)
+        return asset
     if session.expires_at <= timezone.now():
         raise UploadError('upload_expired', 409)
+    if session.validation_error:
+        raise UploadError(session.validation_error, VALIDATION_ERRORS[session.validation_error])
     adapter = storage()
     try:
         # Recover the immutable snapshot first if a prior DB commit failed.
@@ -105,11 +129,16 @@ def complete_upload(owner, session_id: uuid.UUID) -> Asset:
             data = adapter.read(session.staging_key, MAX_BYTES + 1)
         except ObjectMissingError as exc:
             raise UploadError('upload_missing', 409) from exc
-    if len(data) > MAX_BYTES:
-        raise UploadError('upload_too_large', 413)
-    if len(data) != session.expected_bytes:
-        raise UploadError('upload_length_mismatch', 422)
-    metadata = validate_image(data, session.claimed_media_type)
+    try:
+        if len(data) > MAX_BYTES:
+            raise UploadError('upload_too_large', 413)
+        if len(data) != session.expected_bytes:
+            raise UploadError('upload_length_mismatch', 422)
+        metadata = validate_image(data, session.claimed_media_type)
+    except UploadError as exc:
+        session.validation_error = exc.code
+        session.save(update_fields=['validation_error'])
+        return exc
     adapter.freeze(session.verified_key, data, session.claimed_media_type)
     asset = Asset.objects.create(
         project_id=session.project_id,
@@ -142,6 +171,59 @@ def cleanup_uploads(limit: int) -> tuple[int, int]:
                     adapter.delete(session.verified_key)
                 session.cleaned_at = timezone.now()
                 session.save(update_fields=['cleaned_at'])
+            removed += 1
+        except StorageUnavailableError:
+            failed += 1
+    return removed, failed
+
+
+def due_source_photos():
+    now = timezone.now()
+    jobs = Job.objects.filter(source_asset_id=OuterRef('pk'))
+    protected_jobs = jobs.filter(~Q(status__in=TERMINAL_JOB_STATES) | Q(finished_at__gt=now - RAW_PHOTO_RETENTION) | Q(finished_at__isnull=True))
+    return Asset.objects.filter(
+        (Exists(jobs) & ~Exists(protected_jobs)) | (~Exists(jobs) & Q(created_at__lte=now - ABANDONED_PHOTO_RETENTION)),
+        project__isnull=False,
+        uploadsession__isnull=False,
+        source_deleted_at__isnull=True,
+        scene_references__isnull=True,
+        jobstage__isnull=True,
+    )
+
+
+def source_expiration(asset: Asset) -> datetime | None:
+    if asset.media_type not in FORMATS or not UploadSession.objects.filter(asset=asset).exists():
+        return None
+    if asset.scene_references.exists() or asset.jobstage_set.exists():
+        return None
+    jobs = Job.objects.filter(source_asset=asset).aggregate(
+        count=Count('pk'),
+        protected=Count('pk', filter=~Q(status__in=TERMINAL_JOB_STATES) | Q(finished_at__isnull=True)),
+        latest=Max('finished_at'),
+    )
+    if not jobs['count']:
+        return asset.created_at + ABANDONED_PHOTO_RETENTION
+    if jobs['protected']:
+        return None
+    return jobs['latest'] + RAW_PHOTO_RETENTION
+
+
+def cleanup_source_photos(limit: int) -> tuple[int, int]:
+    eligible = due_source_photos()
+    candidates = list(eligible.order_by('created_at', 'pk').values_list('pk', 'project_id')[:limit])
+    removed = failed = 0
+    adapter = storage()
+    for asset_id, project_id in candidates:
+        try:
+            with transaction.atomic():
+                if Project.objects.select_for_update(skip_locked=True).filter(pk=project_id).first() is None:
+                    continue
+                asset = eligible.filter(pk=asset_id).first()
+                if asset is None:
+                    continue
+                adapter.delete(asset.storage_key)
+                asset.source_deleted_at = timezone.now()
+                asset.save(update_fields=['source_deleted_at'])
             removed += 1
         except StorageUnavailableError:
             failed += 1

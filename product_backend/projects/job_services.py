@@ -11,6 +11,7 @@ from .models import Asset
 from .models import Job
 from .models import JobStatus
 from .models import Project
+from .uploads import due_source_photos
 
 
 class JobStateConflictError(ValueError):
@@ -30,6 +31,7 @@ def submit_job(
     resolve_profile: Callable[[Asset], dict[str, Any]],
     source_asset_id: UUID | None = None,
     retry_of_id: UUID | None = None,
+    admit: Callable[[Project], None] | None = None,
 ) -> Job:
     """Persist an authorized Mock submission and its initial dispatch together.
 
@@ -55,12 +57,16 @@ def submit_job(
             raise JobStateConflictError
         source_asset_id = original.source_asset_id
     assert source_asset_id is not None
-    asset = Asset.objects.filter(pk=source_asset_id, project=project, uploadsession__project=project, uploadsession__owner_id=owner_id).first()
-    if asset is None:
+    asset = Asset.objects.filter(
+        pk=source_asset_id, project=project, source_deleted_at__isnull=True, uploadsession__project=project, uploadsession__owner_id=owner_id
+    ).first()
+    if asset is None or due_source_photos().filter(pk=asset.pk).exists():
         raise JobSourceError
     configuration = resolve_profile(asset)
     if original is not None and original.configuration != configuration:
         raise JobSourceError
+    if admit is not None:
+        admit(project)
     job = project.jobs.create(
         source_asset=asset,
         retry_of=original,
