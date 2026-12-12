@@ -2,16 +2,19 @@ name: room-planner
 
 x-storage: &storage
   DJANGO_UPLOAD_BUCKET: ${DJANGO_UPLOAD_BUCKET:-task04-private}
-  DJANGO_UPLOAD_S3_ENDPOINT: http://minio:9000
+  DJANGO_UPLOAD_S3_ENDPOINT: ${BUNDLE_S3_ENDPOINT:-http://127.0.0.1:9000}
   DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT: ${DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT:-http://localhost:9000}
   DJANGO_UPLOAD_URL_SECONDS: ${DJANGO_UPLOAD_URL_SECONDS:-300}
-  AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-task04-local}
-  AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-task04-local-development}
-  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-${MINIO_ROOT_USER:-task04-local}}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-${MINIO_ROOT_PASSWORD:-task04-local-development}}
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
 
 x-app: &app
   build:
     context: ./product_backend
+    target: all-in-one
+    additional_contexts:
+      frontend: ./product_frontend
   environment:
     <<: *storage
     DJANGO_SETTINGS_MODULE: product_backend.settings.settings
@@ -22,161 +25,41 @@ x-app: &app
     DJANGO_LOGIN_FAILURE_URL: ${DJANGO_LOGIN_FAILURE_URL:-http://localhost:3000/signin/?error=authentication_failed}
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-only-change-me}
     DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,web}
-    DJANGO_DATABASE_URL: ${DJANGO_DATABASE_URL:-postgres://product_backend:product_backend@db:5432/product_backend}
-    DJANGO_REDIS_URL: ${DJANGO_REDIS_URL:-redis://redis:6379/0}
+    DJANGO_DATABASE_URL: ${BUNDLE_DATABASE_URL:-postgres://${POSTGRES_USER:-product_backend}:${POSTGRES_PASSWORD:-product_backend}@127.0.0.1:5432/${POSTGRES_DB:-product_backend}}
+    DJANGO_REDIS_URL: ${BUNDLE_REDIS_URL:-redis://127.0.0.1:6379/0}
     DJANGO_MOCK_PHOTO_ENABLED: ${DJANGO_MOCK_PHOTO_ENABLED:-True}
     DJANGO_GOOGLE_CLIENT_ID: ${DJANGO_GOOGLE_CLIENT_ID:-}
     DJANGO_GOOGLE_CLIENT_SECRET: ${DJANGO_GOOGLE_CLIENT_SECRET:-}
-    DJANGO_GOOGLE_REDIRECT_URI: ${DJANGO_GOOGLE_REDIRECT_URI:-http://localhost:8000/api/v1/auth/google/callback/}
-  depends_on:
-    db:
-      condition: service_healthy
-    redis:
-      condition: service_healthy
+    DJANGO_GOOGLE_REDIRECT_URI: ${DJANGO_GOOGLE_REDIRECT_URI:-http://localhost:3000/api/v1/auth/google/callback/}
+    POSTGRES_DB: ${POSTGRES_DB:-product_backend}
+    POSTGRES_USER: ${POSTGRES_USER:-product_backend}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-product_backend}
+    MINIO_ROOT_USER: ${MINIO_ROOT_USER:-task04-local}
+    MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-task04-local-development}
+    MINIO_API_CORS_ALLOW_ORIGIN: ${MINIO_API_CORS_ALLOW_ORIGIN:-${MINIO_CORS_ORIGINS:-http://localhost:8000,http://localhost:3000,http://127.0.0.1:3000}}
 
 services:
-  minio:
-    image: minio/minio:RELEASE.2025-07-23T15-54-02Z
-    command: [server, /data, --console-address, ':9001']
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-task04-local}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-task04-local-development}
-      MINIO_API_CORS_ALLOW_ORIGIN: ${MINIO_CORS_ORIGINS:-http://localhost:8000,http://localhost:3000,http://127.0.0.1:3000}
-    ports:
-      - '127.0.0.1:9000:9000'
-      - '127.0.0.1:9001:9001'
-    volumes:
-      - minio_data:/data
-    restart: unless-stopped
-
-  minio-init:
-    image: minio/mc:latest
-    depends_on: [minio]
-    environment: *storage
-    entrypoint: [/bin/sh, -ec]
-    command:
-      - |
-        for attempt in $$(seq 1 30); do
-          if mc alias set local "$$DJANGO_UPLOAD_S3_ENDPOINT" "$$AWS_ACCESS_KEY_ID" "$$AWS_SECRET_ACCESS_KEY"; then
-            mc mb --ignore-existing "local/$$DJANGO_UPLOAD_BUCKET"
-            mc anonymous set none "local/$$DJANGO_UPLOAD_BUCKET"
-            exit 0
-          fi
-          sleep 1
-        done
-        exit 1
-
-  db:
-    image: postgres:18-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: product_backend
-      POSTGRES_USER: product_backend
-      POSTGRES_PASSWORD: product_backend
-    volumes:
-      - postgres_data:/var/lib/postgresql
-    healthcheck:
-      test: [CMD-SHELL, pg_isready -U product_backend -d product_backend]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-
-  redis:
-    image: redis:8-alpine
-    restart: unless-stopped
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: [CMD, redis-cli, ping]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-
-  migrate:
-    <<: *app
-    command: [python, manage.py, migrate, --noinput]
-    restart: 'no'
-
   web:
     <<: *app
-    depends_on:
-      minio-init:
-        condition: service_completed_successfully
-      migrate:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
     ports:
-      - '127.0.0.1:8000:8000'
-    restart: unless-stopped
-
-  worker:
-    <<: *app
-    command: [celery, -A, product_backend, worker, --loglevel=INFO, --concurrency=1, -Q, product_backend, -n, 'mock@%h']
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
-
-  job-control:
-    <<: *app
-    command: [celery, -A, product_backend, worker, --loglevel=INFO, --concurrency=1, -Q, job_control, -n, 'control@%h']
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
-
-  media-maintenance:
-    <<: *app
-    command: [celery, -A, product_backend, worker, --loglevel=INFO, --concurrency=1, -Q, media_maintenance, -n, 'media@%h']
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-      minio-init:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
-
-  beat:
-    <<: *app
-    command: [celery, -A, product_backend, beat, --loglevel=INFO, --schedule=/tmp/room-planner-beat]
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
-
-  backend-tests:
-    build:
-      context: ./product_backend
-      target: test
+      - "${FRONTEND_BIND:-${BIND_ADDRESS:-127.0.0.1}:3000}:3000"
+      - "${BACKEND_BIND:-${BIND_ADDRESS:-127.0.0.1}:8000}:8000"
+      - "${MINIO_API_BIND:-${BIND_ADDRESS:-127.0.0.1}:9000}:9000"
+      - "${MINIO_CONSOLE_BIND:-${BIND_ADDRESS:-127.0.0.1}:9001}:9001"
     volumes:
-      - ./product_backend/tests:/app/tests:ro
-    environment:
-      <<: *storage
-      DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT: http://minio:9000
-      TASK04_TEST_S3: '1'
-      DJANGO_DATABASE_URL: postgres://product_backend:product_backend@db:5432/product_backend
-      DJANGO_REDIS_URL: redis://redis:6379/0
-      DJANGO_SETTINGS_MODULE: product_backend.settings.test
-      DJANGO_READ_DOT_ENV_FILE: 'False'
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      minio-init:
-        condition: service_completed_successfully
-    profiles: [test]
+      - postgres_bundle_data:/var/lib/postgresql
+      - redis_bundle_data:/data/redis
+      - minio_bundle_data:/data/minio
+    healthcheck:
+      test: [CMD, /usr/local/bin/room-planner-health]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+    restart: unless-stopped
+    stop_grace_period: 90s
 
 volumes:
-  postgres_data:
-  redis_data:
-  minio_data:
-    name: ${COMPOSE_PROJECT_NAME:-room-planner}_task04_minio
+  postgres_bundle_data:
+  redis_bundle_data:
+  minio_bundle_data:

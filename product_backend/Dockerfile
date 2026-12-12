@@ -22,7 +22,7 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen
 CMD ["/opt/venv/bin/python", "-m", "pytest", "-q"]
 
 
-FROM python:3.14-slim-trixie
+FROM python:3.14-slim-trixie AS runtime
 
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
@@ -42,3 +42,49 @@ USER appuser
 
 EXPOSE 8000
 CMD ["python", "entrypoint.py"]
+
+
+FROM node:24-trixie-slim AS frontend-build
+WORKDIR /frontend
+COPY --from=frontend package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci
+COPY --from=frontend next.config.ts next-env.d.ts tsconfig.json ./
+COPY --from=frontend src ./src
+COPY --from=frontend public ./public
+ENV BACKEND_ORIGIN=http://127.0.0.1:8000 NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+
+FROM redis:8-bookworm AS redis-runtime
+FROM minio/minio:RELEASE.2025-07-23T15-54-02Z AS minio-runtime
+FROM minio/mc:latest AS minio-client
+
+
+FROM postgres:18-trixie AS all-in-one
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl libatomic1 libstdc++6 supervisor && rm -rf /var/lib/apt/lists/*
+COPY --from=runtime /usr/local/ /usr/local/
+COPY --from=runtime /opt/venv /opt/venv
+RUN useradd --system --uid 1001 --create-home --home-dir /home/appuser appuser \
+    && ldconfig
+COPY --from=runtime --chown=appuser:appuser /app /app
+COPY --from=frontend-build /usr/local/bin/node /usr/local/bin/node
+COPY --from=frontend-build --chown=appuser:appuser /frontend /frontend
+COPY --from=redis-runtime /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/local/bin/
+COPY --from=minio-runtime /usr/bin/minio /usr/local/bin/minio
+COPY --from=minio-client /usr/bin/mc /usr/local/bin/minio-client
+COPY --chmod=755 container/start.sh /usr/local/bin/room-planner-start
+COPY --chmod=755 container/bootstrap.sh /usr/local/bin/room-planner-bootstrap
+COPY --chmod=755 container/health.sh /usr/local/bin/room-planner-health
+COPY container/supervisord.conf /etc/room-planner-supervisord.conf
+ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 BACKEND_ORIGIN=http://127.0.0.1:8000 \
+    DJANGO_SETTINGS_MODULE=product_backend.settings.settings DJANGO_READ_DOT_ENV_FILE=False
+WORKDIR /app
+EXPOSE 3000 8000 9000 9001
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["/usr/local/bin/room-planner-start"]
+CMD []
+
+
+FROM runtime AS backend

@@ -40,6 +40,8 @@ Retries use stage checkpoints whose input hashes, configuration, adapter/model v
 
 ## Deployment
 
+The local Compose bundle runs Next.js, Django, Celery, PostgreSQL, Redis and MinIO in one container under Supervisor. Next.js serves the browser and proxies API requests to Django over loopback. PostgreSQL, Redis and MinIO each use a persistent volume. The split Compose stack supports backend tests and standalone Next.js development.
+
 The proposed local topology is a browser and Django API with PostgreSQL, Redis, private S3-compatible development storage and a separate CUDA runtime. A hosted demo may run web/API, database, broker and object storage on managed or private infrastructure, with the GPU node connected over a restricted network. Validate driver and runtime compatibility, worker reachability, egress restrictions, backups and restore under OQ-005. Guest access uses published link routes and approved presentation assets. Private work continues through ownership-checked APIs. Proposed implementation directories are `frontend/` and `ai_worker/`.
 
 ## Proposed architecture decision records

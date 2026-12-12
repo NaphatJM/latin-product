@@ -16,15 +16,37 @@ The current scope is a proof of concept with Sign in with Google and authorized 
 
 For scaffold prerequisites, installation, migration and development commands, see [backend README](product_backend/README.md). The backend declares environment settings in [.env.example](product_backend/.env.example). For browser setup and checks, see the [frontend README](product_frontend/README.md). AI and storage bootstrap commands will be established in their implementation tasks. Provider credentials belong in runtime secret configuration.
 
-## Local Docker Compose
+## Docker Compose and CI/CD handoff
 
-From the repository root, run `docker compose up --build -d`. Compose starts PostgreSQL, Redis, MinIO, the Django API, Celery Beat and separate workers for Mock Photo, job control and media maintenance. It applies database migrations and initializes the private MinIO bucket before starting the API. The API is available at `http://localhost:8000/api/v1/` using the routes in [OpenAPI](product_backend/product_backend/openapi.json). Data persists in Docker volumes. View logs with `docker compose logs -f` and stop services with `docker compose down`.
+Give the CI/CD team the repository URL and commit containing [the Dockerfile](product_backend/Dockerfile), [the full-stack Compose file](compose.yml), [the backend Compose file](compose.backend.yml), and [the Compose environment template](.env.example). The full-stack build uses both application directories and the startup scripts under `product_backend/container/`.
 
-For Google sign-in, set `DJANGO_GOOGLE_CLIENT_ID`, `DJANGO_GOOGLE_CLIENT_SECRET` and `DJANGO_GOOGLE_REDIRECT_URI` in the shell or a root `.env` file before starting Compose. Register the same callback URI with the Google OAuth client. This Compose configuration is intended for local development.
+Run from the repository root. Copy `.env.example` to `.env` for local use. The full stack starts Next.js on port 3000, Django on port 8000, and MinIO on ports 9000 and 9001. Startup initializes the private bucket and applies database migrations. Data persists in Docker volumes.
 
-MinIO is bound to localhost on ports 9000 (S3) and 9001 (console). The default private bucket is `task04-private`. Existing local uploads use the same volume after consolidation.
+```sh
+docker compose --env-file .env up -d --build --wait
+docker compose ps
+```
 
-Run `docker compose run --rm --build backend-tests` for the backend test suite. To select files, append `/opt/venv/bin/python -m pytest` and their paths, for example `tests/test_uploads.py`. Run `docker compose exec web python manage.py cleanup_uploads` to reconcile eligible staging data.
+Open Room Planner at http://localhost:3000/. Compose starts one container named by the `web` service. Supervisor manages Next.js, Django, PostgreSQL, Redis, MinIO, Celery Beat and three Celery workers. Next.js proxies browser API requests to Django within the container.
+
+If you previously ran the split stack, stop it first with `docker compose -f compose.backend.yml down`. The bundled stack starts with fresh persistent volumes. The split stack can still open its original volumes after you stop the bundle. Moving existing projects requires a PostgreSQL dump and restore together with the matching MinIO objects. The original PostgreSQL volume uses Alpine and the bundle uses Debian.
+
+For an image build without Compose, supply the named frontend build context and select the full-stack target.
+
+```sh
+docker buildx build --load --target all-in-one --build-context frontend=./product_frontend -t room-planner:demo ./product_backend
+```
+
+For backend-only development and CI tests, use the split stack. Stop the bundle first to free Django and MinIO's host ports. Run the tests under a separate project name to use isolated test volumes.
+
+```sh
+docker compose --env-file .env -f compose.backend.yml up -d --build
+docker compose --env-file .env -p room-planner-tests -f compose.backend.yml run --rm --build backend-tests
+```
+
+Use CI/CD secrets or a secret manager for `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `MINIO_ROOT_PASSWORD`, and any Google OAuth or S3 credentials. Inject the deployment values through the shell environment or a protected Compose env file. Keep real credentials out of the repository and image. A standalone container deployment needs the resolved runtime settings supplied by Compose, including the database, Redis and S3 URLs and the MinIO CORS setting.
+
+For a team demo with its own URL, set `DJANGO_DEBUG=False` and configure `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_LOGIN_SUCCESS_URL`, `DJANGO_LOGIN_FAILURE_URL`, `DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT` and `MINIO_CORS_ORIGINS` for that URL and its browser-accessible S3 endpoint. Include `localhost` in the full-stack allowed hosts for the internal health check. For Google sign-in, set `DJANGO_GOOGLE_CLIENT_ID`, `DJANGO_GOOGLE_CLIENT_SECRET` and `DJANGO_GOOGLE_REDIRECT_URI`. Register the exact callback URI with Google. Host bindings default to loopback and can be set per service in the environment template. These Compose profiles retain their local/demo topology.
 
 To seed the two local starter products and the two room templates, run `docker compose exec web python manage.py seed_room_planner_demo --owner <staff-username>` with an existing active Django staff account. The models are original size proxies. Product dimensions and seller details are recorded in the [frontend handoff](docs/BACKEND-HANDOFF.md). Mock Photo uses the bundled synthetic reference image at `/api/v1/mock-photo/reference/`. Set `DJANGO_MOCK_PHOTO_ENABLED=False` in `.env` to pause new submissions.
 

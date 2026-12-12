@@ -8,7 +8,7 @@ The proposed remaining authentication implementation and verification work is de
 
 **TASK-04 backend status — implemented and locally verified.** Project and manual-room APIs, verified uploads, immutable asset storage and staging cleanup passed the [PostgreSQL and MinIO checks](TEST-PLAN.md). Formal closure remains subject to the applicable shared Scene v1 review under TASK-02. Post-job photo retention follows the actual job lifecycle when available. See the [manual design](TASK-04-MANUAL-DESIGN.md) and [owner-approved direction](TASK-04-REMAINING-PROPOSAL.md).
 
-Local development and backend acceptance use the main [Compose configuration](../compose.yml), which initializes private storage and provides a shared backend test runner.
+Local development uses the [single-container Compose configuration](../compose.yml), which initializes private storage and starts the browser app and backend together. Backend acceptance uses the test runner in the [split Compose configuration](../compose.backend.yml).
 
 **TASK-05 backend status.** Submit, retry, list, status and cancellation routes use the durable outbox and local Celery worker. The approved Mock profile matches a verified source digest. Fenced recovery rechecks the pinned fixture and can reuse immutable bytes. Publication commits the initial revision, project pointer and job success together. Hosted and browser acceptance remain open. See the [Mock Photo design](TASK-05-DESIGN.md).
 

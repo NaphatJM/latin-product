@@ -4,7 +4,9 @@ Next.js App Router with TypeScript. The browser slice connects project creation,
 
 ## Local development
 
-1. Start the backend stack from the repository root: `docker compose up --build -d`.
+The default Compose stack already serves the built frontend. To use the standalone Next.js development server, stop the bundle and follow these steps.
+
+1. Start the split backend stack from the repository root: `docker compose -f compose.backend.yml up --build -d`.
 2. In this directory run `npm ci`, then `npm run dev`. Open http://localhost:3000.
 3. To use a different local backend, copy `.env.example` to `.env.local` and set `BACKEND_ORIGIN`. This server-side setting must point to a trusted backend. `/api/*` is rewritten to it so browser requests use the frontend origin.
 

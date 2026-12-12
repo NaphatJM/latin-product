@@ -1,5 +1,7 @@
 # Verification and traceability
 
+For the local Compose bundle, verify that `docker compose up --build -d --wait` starts one healthy `web` container. Check the browser entry point, same-origin CSRF bootstrap, worker queue registrations and private MinIO access. Run the backend suite using `compose.backend.yml`.
+
 Run unit checks for validators, transform serialization, state transitions, quota decisions and revision compare-and-swap. Run integration cases on PostgreSQL, Redis and private object storage with duplicate delivery and controlled clock/failure fixtures. Use adapter doubles for repeatable CI. Run approved live-provider and GPU measurements separately with authorized fixtures. Browser tests include interaction, keyboard, status and accessibility. Demo acceptance uses the approved profile, limits and browser matrix and records build, fixture, result and owner.
 
 The full local backend suite passed 122 tests and 6 subtests on Docker Compose using a freshly created PostgreSQL test database. Coverage includes private MinIO upload and artifact download, Mock Photo through Redis and a Celery worker, separate queue routing, duplicate and expired job delivery, source expiration and cleanup, concurrent scene saves, restoration of pinned object identity, share and asset-grant revocation, log redaction, GLB validation, checkout replay, and the OpenAPI session and CSRF contract. A scratch migration preserved an existing scene object binding. A PostgreSQL scratch restore confirmed the archived fixture digest. Browser and hosted acceptance remain open.
