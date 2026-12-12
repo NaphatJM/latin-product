@@ -1,0 +1,112 @@
+# Deploys this repo to Google Cloud Run on every push to main.
+# Managed by YWC21 deploy staff - ask in Discord before changing this file.
+#
+# Runtime env vars come from fnox.toml (encrypted). To change one:
+#   fnox set SOME_KEY  ->  commit  ->  push to main
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write # keyless login to Google Cloud
+
+env:
+  TEAM: lat
+  PROJECT: ywc21-510414
+  REGION: asia-southeast3
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install fnox
+        uses: jdx/mise-action@v2
+        with:
+          install: false
+      - run: mise use -g fnox@1.52.0 && fnox --version
+
+      - name: Decrypt env from fnox.toml
+        env:
+          FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
+        run: |
+          fnox export -f json | jq '.secrets' > "$RUNNER_TEMP/env.json"
+          # hide encrypted values from logs
+          python3 - "$RUNNER_TEMP/env.json" <<'PY'
+          import json, sys, tomllib
+          env = json.load(open(sys.argv[1]))
+          cfg = tomllib.load(open("fnox.toml", "rb")).get("secrets", {})
+          for k, v in cfg.items():
+              if isinstance(v, dict) and v.get("provider") != "plain" and env.get(k):
+                  for line in str(env[k]).splitlines():
+                      if line.strip(): print(f"::add-mask::{line}")
+          PY
+          jq -r 'to_entries[] | "\(.key): \(.value | tostring | tojson)"' "$RUNNER_TEMP/env.json" > "$RUNNER_TEMP/env.yaml"
+          echo "Env vars: $(jq -r 'keys | join(", ")' "$RUNNER_TEMP/env.json")"
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1070309142962/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: deploy-${{ env.TEAM }}@${{ env.PROJECT }}.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: product_backend
+          file: product_backend/Dockerfile
+          push: true
+          tags: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT }}/hackathon-${{ env.TEAM }}/app:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to Cloud Run
+        id: deploy
+        run: |
+          gcloud run deploy "$TEAM" --project "$PROJECT" --region "$REGION" --quiet \
+            --image "$REGION-docker.pkg.dev/$PROJECT/hackathon-$TEAM/app@${{ steps.build.outputs.digest }}" \
+            --env-vars-file "$RUNNER_TEMP/env.yaml" \
+            --command=sh \
+            --args=-c,"python manage.py migrate --noinput && exec python entrypoint.py"
+          URL=$(gcloud run services describe "$TEAM" --project "$PROJECT" --region "$REGION" --format='value(status.url)')
+          echo "### Deployed: $URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deployed: $URL"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Notify Discord
+        if: always()
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          STATUS: ${{ job.status }}
+          URL: ${{ steps.deploy.outputs.url }}
+          SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          MSG: ${{ github.event.head_commit.message }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$WEBHOOK" ] || { echo "No DISCORD_WEBHOOK_URL secret, skipping"; exit 0; }
+          TITLE=$(printf '%s' "${MSG:-manual deploy}" | head -1 | cut -c1-100)
+          SHORT=${SHA:0:7}
+          case "$STATUS" in
+            success)   L1="✅ **Deployed** \`$SHORT\` $TITLE (by $ACTOR)"; L2="🌐 $URL" ;;
+            cancelled) L1="⏹️ Deploy of \`$SHORT\` was cancelled (a newer push replaced it)"; L2="" ;;
+            *)         L1="❌ **Deploy failed** \`$SHORT\` $TITLE (by $ACTOR)"; L2="🔎 Logs: $RUN_URL" ;;
+          esac
+          jq -n --arg a "$L1" --arg b "$L2" '{content: ([$a, $b] | map(select(. != "")) | join("\n")), username: "YWC21 Deploy", allowed_mentions: {parse: []}}' \
+            | curl -sS -X POST -H 'Content-Type: application/json' --data @- "$WEBHOOK" -o /dev/null -w 'Discord: HTTP %{http_code}\n'
+
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/env.json" "$RUNNER_TEMP/env.yaml"
