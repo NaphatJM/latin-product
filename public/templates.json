@@ -1,0 +1,10 @@
+[
+  {
+    "id": "bedroom_01",
+    "name": "Bedroom template",
+    "category": "Bedroom",
+    "description": "Use the dedicated template room model.",
+    "model": "models/template_room.glb",
+    "preview": "assets/template.png"
+  }
+]
