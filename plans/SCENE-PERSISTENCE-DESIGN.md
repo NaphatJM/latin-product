@@ -1,6 +1,6 @@
 # Serving, saving and reopening a room design
 
-This is a proposed implementation design for TASK-07 and the shared Scene v1 boundary. It applies to the React editor and its Room Studio Three.js viewport. It reuses the existing project, scene and revision structure. The manual room path is sufficient to design and exercise this contract before the AI team supplies a photo shell. The photo path and template copies must pass the same loader contract before shared Scene v1 acceptance.
+The owner approved this contract for the local PoC with fixed catalog scale. The backend implements revision saves and scoped asset URLs. This design applies to the React editor and its Room Studio Three.js viewport. Manual, Mock Photo and template copies still need integrated browser loader acceptance. See the [implemented API](../docs/BACKEND-HANDOFF.md).
 
 ## Source of truth
 
@@ -71,7 +71,7 @@ For this PoC design, reopening restores the latest successful save. The viewport
 
 ## Delivery and verification
 
-The current Django scaffold already creates and reads manual scene revisions. Its scene response currently has an empty `asset_urls` map. Revision saves, derived revision-to-asset references and the integrated GLB loader are still proposed. Start verification with a rectangular or L-shaped manual room and a controlled placeable model, then exercise the same contract with an approved photo shell and a template copy.
+The scene response returns URLs for assets referenced by that revision. Backend tests verify concurrent saves and preserve a historical model reference after catalog changes. The integrated GLB loader still needs browser verification using the manual fixtures, Mock shell and template copies.
 
 | Case | Expected result |
 | --- | --- |
