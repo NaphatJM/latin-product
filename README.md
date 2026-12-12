@@ -25,7 +25,7 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-Open Room Planner at http://localhost:3000/. Use **ทดลองจัดห้อง 3 มิติ** to open the bundled Furniture MVP. The demo saves layouts in the browser. Signed-in Room Planner projects use Django and Scene v1.
+Open Room Planner at http://localhost:3000/. Use **ทดลองจัดห้อง 3 มิติ** to open the bundled [Habitat Furniture MVP](product_frontend/demos/furniture-mvp/README.md). The demo saves layouts in the browser. Signed-in Room Planner projects use Django and Scene v1.
 
 Next.js serves port 3000 and forwards browser API calls to Django on the Compose network. Django serves port 8000. Compose starts PostgreSQL, Redis, MinIO and the Celery services, initializes the private bucket and applies migrations. MinIO uses ports 9000 and 9001.
 

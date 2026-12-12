@@ -31,7 +31,7 @@ The frontend follows the reference project's App Router organization while keepi
 | `src/app/signin/` | Sign-in route. Place route-specific components beside their route as they grow. |
 | `src/lib/` | Shared browser integration helpers, including the same-origin API and CSRF handling. |
 | `public/room-studio/` | Original standalone Room Studio reference assets. |
-| `demos/furniture-mvp/` | Separate local decoration demo and bundled assets. The local Compose build opts in with `NEXT_PUBLIC_FURNITURE_DEMO=true`. |
+| `demos/furniture-mvp/` | Habitat and the earlier Three.js prototype with bundled assets. The local Compose build opts in with `NEXT_PUBLIC_FURNITURE_DEMO=true`. |
 | `tests/` | Frontend checks, including Scene v1 room geometry. |
 
 As features grow, keep route-specific code near its route; move components or types into shared directories only when multiple features need them. Do not copy the reference application's authentication, API transport or dependencies without a corresponding project contract.

@@ -1,84 +1,233 @@
-{
-  "version": 1,
-  "room": {
-    "path": "assets/rooms/room.glb",
-    "source": "output/batch_20261212_01/room_02/room.glb"
+[
+  {
+    "id": "desk",
+    "name": "Arlo work desk",
+    "category": "table",
+    "model": "models/desk.glb",
+    "store_id": "shopee_example",
+    "photo": "assets/table.jpg",
+    "photo_status": "owner_local_file",
+    "model_match": "generic",
+    "dimension_source": "MVP design preset, not retailer measurement",
+    "default_variant": "natural",
+    "variants": [
+      {
+        "id": "natural",
+        "name": "Natural oak",
+        "dimensions_cm": [
+          120,
+          75,
+          60
+        ],
+        "overrides": {
+          "tabletop": {
+            "color": "#B48B62"
+          },
+          "legs": {
+            "color": "#3C423E",
+            "metalness": 0.7,
+            "roughness": 0.5
+          }
+        },
+        "description": "Oak finish \u00b7 charcoal frame"
+      },
+      {
+        "id": "walnut",
+        "name": "Dark walnut",
+        "dimensions_cm": [
+          140,
+          75,
+          65
+        ],
+        "overrides": {
+          "tabletop": {
+            "color": "#78543A"
+          },
+          "legs": {
+            "color": "#252929",
+            "metalness": 0.75,
+            "roughness": 0.4
+          }
+        },
+        "description": "Walnut finish \u00b7 black frame"
+      },
+      {
+        "id": "white",
+        "name": "Soft white",
+        "dimensions_cm": [
+          100,
+          75,
+          55
+        ],
+        "overrides": {
+          "tabletop": {
+            "color": "#E9E5DC"
+          },
+          "legs": {
+            "color": "#CDC9C0"
+          }
+        },
+        "description": "Ivory top \u00b7 light frame"
+      }
+    ],
+    "description": "A compact desk with a clean silhouette, a solid-looking top and a slim support frame."
   },
-  "assets": [
-    {
-      "id": "kenney-lounge-sofa",
-      "name": "Lounge Sofa",
-      "category": "Seating",
-      "path": "assets/furniture/sofa.glb",
-      "thumbnail": "assets/thumbs/sofa.webp",
-      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
-      "license": "CC0-1.0",
-      "attribution": "Kenney Furniture Kit (attribution not required; appreciated)",
-      "editableMaterialSlots": ["all"],
-      "materialNames": ["carpet", "wood"],
-      "colorPresets": ["warmWhite", "charcoal", "sage"],
-      "sizePresets": ["small", "medium", "large"],
-      "defaultVariant": "medium"
-    },
-    {
-      "id": "kenney-modern-chair",
-      "name": "Modern Chair",
-      "category": "Seating",
-      "path": "assets/furniture/chair.glb",
-      "thumbnail": "assets/thumbs/chair.webp",
-      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
-      "license": "CC0-1.0",
-      "attribution": "Kenney Furniture Kit (attribution not required; appreciated)",
-      "editableMaterialSlots": ["all"],
-      "materialNames": ["metal", "carpetBlue"],
-      "colorPresets": ["warmWhite", "charcoal", "sage"],
-      "sizePresets": ["small", "medium", "large"],
-      "defaultVariant": "medium"
-    },
-    {
-      "id": "kenney-coffee-table",
-      "name": "Coffee Table",
-      "category": "Tables",
-      "path": "assets/furniture/table.glb",
-      "thumbnail": "assets/thumbs/table.webp",
-      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
-      "license": "CC0-1.0",
-      "attribution": "Kenney Furniture Kit (attribution not required; appreciated)",
-      "editableMaterialSlots": ["all"],
-      "materialNames": ["wood"],
-      "colorPresets": ["oak", "charcoal", "white"],
-      "sizePresets": ["small", "medium", "large"],
-      "defaultVariant": "medium"
-    },
-    {
-      "id": "kenney-double-bed",
-      "name": "Double Bed",
-      "category": "Bedroom",
-      "path": "assets/furniture/bed.glb",
-      "thumbnail": "assets/thumbs/bed.webp",
-      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
-      "license": "CC0-1.0",
-      "attribution": "Kenney Furniture Kit (attribution not required; appreciated)",
-      "editableMaterialSlots": ["all"],
-      "materialNames": ["carpetWhite", "wood", "metal", "carpet"],
-      "colorPresets": ["warmWhite", "sage", "charcoal"],
-      "sizePresets": ["small", "medium", "large"],
-      "defaultVariant": "medium"
-    },
-    {
-      "id": "kenney-bookcase-cabinet",
-      "name": "Bookcase Cabinet",
-      "category": "Storage",
-      "path": "assets/furniture/cabinet.glb",
-      "thumbnail": "assets/thumbs/cabinet.webp",
-      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
-      "license": "CC0-1.0",
-      "attribution": "Kenney Furniture Kit (attribution not required; appreciated)",
-      "editableMaterialSlots": ["all"],
-      "materialNames": ["wood"],
-      "colorPresets": ["oak", "white", "charcoal"],
-      "sizePresets": ["small", "medium", "large"],
-      "defaultVariant": "medium"
-    }
-  ]
-}
+  {
+    "id": "chair",
+    "name": "Luma dining chair",
+    "category": "chair",
+    "model": "models/chair.glb",
+    "store_id": "lazada_example",
+    "photo": "assets/chair.jpg",
+    "photo_status": "owner_local_file",
+    "model_match": "generic",
+    "dimension_source": "MVP design preset, not retailer measurement",
+    "default_variant": "cream",
+    "variants": [
+      {
+        "id": "cream",
+        "name": "Nordic cream",
+        "dimensions_cm": [
+          46,
+          85,
+          46
+        ],
+        "overrides": {
+          "seat": {
+            "color": "#D9CDB8"
+          },
+          "frame": {
+            "color": "#BB946B"
+          },
+          "backrest": {
+            "color": "#D9CDB8"
+          }
+        },
+        "description": "Cream upholstery \u00b7 oak finish"
+      },
+      {
+        "id": "sage",
+        "name": "Sage studio",
+        "dimensions_cm": [
+          48,
+          85,
+          48
+        ],
+        "overrides": {
+          "seat": {
+            "color": "#81967A"
+          },
+          "frame": {
+            "color": "#79543C"
+          },
+          "backrest": {
+            "color": "#81967A"
+          }
+        },
+        "description": "Sage upholstery \u00b7 walnut finish"
+      },
+      {
+        "id": "charcoal",
+        "name": "Charcoal",
+        "dimensions_cm": [
+          46,
+          85,
+          46
+        ],
+        "overrides": {
+          "seat": {
+            "color": "#626A6E"
+          },
+          "frame": {
+            "color": "#343A3A"
+          },
+          "backrest": {
+            "color": "#626A6E"
+          }
+        },
+        "description": "Graphite upholstery \u00b7 dark frame"
+      }
+    ],
+    "description": "A softly rounded upholstered chair with a compact frame."
+  },
+  {
+    "id": "bed",
+    "name": "Nara platform bed",
+    "category": "bed",
+    "model": "models/bed.glb",
+    "store_id": "local_example",
+    "photo": "assets/bed.webp",
+    "photo_status": "owner_local_file",
+    "model_match": "generic",
+    "dimension_source": "MVP design preset, not retailer measurement",
+    "default_variant": "natural",
+    "variants": [
+      {
+        "id": "natural",
+        "name": "Natural wood",
+        "dimensions_cm": [
+          160,
+          95,
+          208
+        ],
+        "overrides": {
+          "frame": {
+            "color": "#B48B62"
+          },
+          "bedding": {
+            "color": "#E5DFCF"
+          },
+          "pillow": {
+            "color": "#EAD9BC"
+          }
+        },
+        "description": "Oak finish \u00b7 linen bedding"
+      },
+      {
+        "id": "modern",
+        "name": "Modern black",
+        "dimensions_cm": [
+          160,
+          95,
+          208
+        ],
+        "overrides": {
+          "frame": {
+            "color": "#373D40",
+            "metalness": 0.65,
+            "roughness": 0.45
+          },
+          "bedding": {
+            "color": "#8B99A4"
+          },
+          "pillow": {
+            "color": "#E5E5DF"
+          }
+        },
+        "description": "Dark metal-look finish \u00b7 slate bedding"
+      },
+      {
+        "id": "warm",
+        "name": "Warm walnut",
+        "dimensions_cm": [
+          180,
+          95,
+          208
+        ],
+        "overrides": {
+          "frame": {
+            "color": "#74503A"
+          },
+          "bedding": {
+            "color": "#899A7E"
+          },
+          "pillow": {
+            "color": "#E5DED0"
+          }
+        },
+        "description": "Walnut finish \u00b7 sage bedding"
+      }
+    ],
+    "description": "A simple platform bed with independent frame, bedding and pillows."
+  }
+]

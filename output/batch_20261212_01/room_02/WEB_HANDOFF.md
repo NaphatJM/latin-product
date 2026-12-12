@@ -6,7 +6,7 @@ Status: structural export and Manifest v1 generation passed; visual QA remains F
 
 - `room.blend` — Blender save copy from the isolated `Room02_Batch` scene.
 - `room.glb` — canonical full-scene GLB, exported with Blender glTF Y-up conversion.
-- `room_02.glb` — preserved delivery-name copy of the validated canonical GLB.
+- `room_02.glb` — former delivery-name copy of the canonical GLB. The demo copy now lives at `product_frontend/demos/furniture-mvp/models/template_room.glb`.
 - `scene.json` — Web Manifest v1 generated from the exported GLB transforms.
 - `blueprint.json` — internal Z-up blueprint.
 - `qa.json` — independent visual and structural QA evidence.

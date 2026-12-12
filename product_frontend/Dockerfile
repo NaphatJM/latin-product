@@ -8,7 +8,7 @@ ARG BACKEND_ORIGIN=http://web:8000
 ARG NEXT_PUBLIC_FURNITURE_DEMO=false
 ENV NEXT_TELEMETRY_DISABLED=1 FRONTEND_STANDALONE=true
 RUN if [ "$NEXT_PUBLIC_FURNITURE_DEMO" = "true" ]; then \
-      cp -R demos/furniture-mvp public/ && rm public/furniture-mvp/README.md; \
+      cp -R demos/furniture-mvp public/ && rm public/furniture-mvp/README.md public/furniture-mvp/threejs/README.md public/furniture-mvp/START_LOCALHOST.bat; \
     fi
 RUN npm run build
 
