@@ -125,6 +125,11 @@ export default function Home() {
       <Link className="brand" href="/"><span className="brand-mark">▦</span><span>room<span className="brand-light">space</span><small>DESIGN YOUR SPACE</small></span></Link>
       <div className="nav-label">พื้นที่ของคุณ</div>
       <button className="nav active" onClick={closeProject}><span>⌂</span> ภาพรวม</button>
+      {process.env.NEXT_PUBLIC_FURNITURE_DEMO === "true" && (
+        <a className="nav" href="/furniture-mvp/index.html" target="_blank" rel="noopener" aria-label="ทดลองจัดห้อง 3 มิติ (เปิดแท็บใหม่)">
+          <span aria-hidden="true">◇</span> ทดลองจัดห้อง 3 มิติ
+        </a>
+      )}
       <div className="side-bottom"><div className="side-note"><span>✳</span><strong>ค่อย ๆ สร้างพื้นที่<br />ที่เป็นคุณ</strong><p>เริ่มจากขนาดห้อง แล้วเติมไอเดียลงไป</p></div><div className="account">{user ? <><span className="avatar">{user.username.slice(0, 1).toUpperCase()}</span><span className="account-name">{user.username}<small>บัญชีของคุณ</small></span><button onClick={logout}>ออก</button></> : <a href="/api/v1/auth/google/start/">เข้าสู่ระบบด้วย Google</a>}</div></div>
     </aside>
     <main className="main">

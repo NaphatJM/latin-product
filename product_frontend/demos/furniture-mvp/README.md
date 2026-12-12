@@ -7,10 +7,12 @@ Standalone vanilla Three.js prototype for decorating the reconstructed room GLB.
 From the repository root:
 
 ```powershell
-python -m http.server 8080 --directory furniture-mvp
+python -m http.server 8080 --bind 127.0.0.1 --directory product_frontend/demos/furniture-mvp
 ```
 
 Open `http://localhost:8080`. All runtime JavaScript, room/furniture GLBs, thumbnails, and Three.js modules are local; no CDN or API request is required. The first load reads `catalog.json` and the room asset from `assets/rooms/room.glb`.
+
+The default local Compose stack also serves the demo at `http://localhost:3000/furniture-mvp/index.html` and links to it from the home page.
 
 ## Assets and licensing
 

@@ -1,6 +1,6 @@
 # Verification and traceability
 
-For the local Compose bundle, verify that `docker compose up --build -d --wait` starts one healthy `web` container. Check the browser entry point, same-origin CSRF bootstrap, worker queue registrations and private MinIO access. Run the backend suite using `compose.backend.yml`.
+For the local Compose stack, verify that `docker compose up --build -d --wait` starts healthy `frontend` and `web` services. Check the browser entry point, same-origin CSRF bootstrap, worker queue registrations and private MinIO access. Open the Furniture MVP from the home page and verify that the room and five furniture models load, and that an edited layout reopens after Save and reload. Run the backend suite using `compose.backend.yml`.
 
 Run unit checks for validators, transform serialization, state transitions, quota decisions and revision compare-and-swap. Run integration cases on PostgreSQL, Redis and private object storage with duplicate delivery and controlled clock/failure fixtures. Use adapter doubles for repeatable CI. Run approved live-provider and GPU measurements separately with authorized fixtures. Browser tests include interaction, keyboard, status and accessibility. Demo acceptance uses the approved profile, limits and browser matrix and records build, fixture, result and owner.
 

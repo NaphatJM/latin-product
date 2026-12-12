@@ -12,6 +12,7 @@ x-storage: &storage
 x-app: &app
   build:
     context: ./product_backend
+    target: backend
   environment:
     <<: *storage
     DJANGO_SETTINGS_MODULE: product_backend.settings.settings
@@ -108,6 +109,11 @@ services:
         condition: service_healthy
     ports:
       - "${BACKEND_BIND:-${BIND_ADDRESS:-127.0.0.1}:8000}:8000"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8000/api/v1/auth/csrf/', timeout=3).status == 204"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped
 
   worker:

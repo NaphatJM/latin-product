@@ -2,6 +2,7 @@
 
 const backend = process.env.BACKEND_ORIGIN ?? "http://localhost:8000";
 const nextConfig: NextConfig = {
+  output: process.env.FRONTEND_STANDALONE === "true" ? "standalone" : undefined,
   trailingSlash: true,
   async redirects() {
     // The local Google callback uses localhost and Django's session cookie is host-only.
