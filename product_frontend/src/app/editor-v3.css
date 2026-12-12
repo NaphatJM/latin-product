@@ -1,0 +1,67 @@
+/* Theme the integrated planner. Its standalone demo uses its own stylesheet. */
+.habitat-editor {
+  --paper: #fff;
+  --panel: #fff;
+  --ink: #3a2416;
+  --muted: #6b4a35;
+  --line: #ebcdb8;
+  --green: #b83b2f;
+  --green2: #f6dbcb;
+  --sand: #fdf6f1;
+  font: 400 14px/1.5 "IBM Plex Sans Thai", system-ui, sans-serif;
+}
+
+.habitat-editor :is(.header, .scene-head, .scene-footer, .placed, .main, .viewport) {
+  background: var(--panel);
+}
+
+.habitat-editor :is(.search, .library-tabs, .detail-photo, .product-photo, .template-photo, .variant, .cart-trigger, .room-drop) {
+  background: var(--sand);
+  border-color: var(--line);
+}
+
+.habitat-editor :is(.view-settings, .toolgroup, .axis, .scene-tip, button) {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 999px;
+}
+
+.habitat-editor button:hover {
+  background: #fbe9dd;
+  border-color: #d9b49b;
+}
+
+.habitat-editor button.primary {
+  background: #e1864b;
+  border-color: transparent;
+  color: var(--ink);
+}
+
+.habitat-editor button.primary:hover { background: #d2733a; }
+.habitat-editor :is(button, input, select):focus-visible { outline: 3px solid #2563eb; }
+.habitat-editor :is(h1, h2, .template-body h3, dialog h2) { font-family: inherit; font-weight: 600; letter-spacing: normal; }
+.habitat-editor .library-tabs { border-radius: 999px; }
+.habitat-editor .library-tabs button.selected { background: var(--green2); box-shadow: none; }
+.habitat-editor .side-head { padding-top: 16px; }
+.habitat-editor .kicker { display: none; }
+.habitat-editor .product-body { padding: 10px; }
+.habitat-editor .template-body { padding: 14px; }
+.habitat-editor :is(.product.active, .variant.active, .placed-item.active) {
+  background: var(--green2);
+  border-color: var(--green);
+  box-shadow: none;
+}
+.habitat-editor .cart-trigger { padding-inline: 14px; }
+.habitat-editor .header .actions { flex-wrap: wrap; }
+.habitat-editor :is(dialog, .search, .product, .template-card) { border-color: var(--line); }
+
+@media (min-width: 761px) {
+  .habitat-editor .workspace { grid-template-columns: clamp(235px, 23vw, 312px) minmax(0,1fr) clamp(225px, 21vw, 300px); }
+  .habitat-editor #products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .habitat-editor #products .product-actions { flex-direction: column; }
+}
+
+@media (max-width: 760px) {
+  .habitat-editor .catalog { max-height: 480px; border-bottom: 1px solid var(--line); }
+  .habitat-editor .workspace > .main { order: -1; flex: 0 0 520px; }
+}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { mountHabitat } from "../../../demos/furniture-mvp/app.js";
 import "../../../demos/furniture-mvp/style.css";
+import "../editor-v3.css";
 
 export default function HabitatEditor({ projectId, children }: { projectId: string; children: ReactNode }) {
   const editorRef = useRef<HTMLDivElement>(null);
@@ -24,7 +25,7 @@ export default function HabitatEditor({ projectId, children }: { projectId: stri
               <circle cx="9" cy="20" r="1.4" />
               <circle cx="18" cy="20" r="1.4" />
             </svg>
-             Cart
+            <span lang="th">สรุปห้องนี้</span>
             <span id="cartCount" aria-live="polite">
               0
             </span>
@@ -39,21 +40,18 @@ export default function HabitatEditor({ projectId, children }: { projectId: stri
             Export JSON
           </button>
           <button className="primary" id="save">
-            Save layout
+            <span lang="th">บันทึกห้อง</span>
           </button>
         </div>
       </div>
       <div className="workspace">
         <aside className="catalog panel">
-          <nav className="library-tabs" aria-label="Library sections">
+          <nav className="library-tabs" aria-label="คลังของแต่งห้อง" lang="th">
             <button id="furnitureTab" className="selected" aria-pressed="true">
-              Furniture
+              เฟอร์นิเจอร์
             </button>
             <button id="templatesTab" aria-pressed="false">
-              Templates
-              <span>
-                1
-              </span>
+              เทมเพลต
             </button>
           </nav>
           <div id="furnitureSection">
