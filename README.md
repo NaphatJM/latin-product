@@ -1,4 +1,4 @@
-# 3D Room Planner
+﻿# 3D Room Planner
 
 Plan a room in 3D with real products curated from online retailers and local shops. Start with an empty room drawn to entered dimensions or open a labeled mock room shell from an approved photo fixture. Arrange products in a private project, start from a template, and share an image or a link with a product list that others can use to find the items or copy the design.
 
@@ -37,6 +37,7 @@ To seed the two local starter products and the two room templates, run `docker c
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Component and deployment design |
 | [specs/](specs/) | Feature contracts and acceptance criteria |
 | [docs/](docs/) | API, data model, business rules, security and terms |
+| [Design tokens](docs/DESIGN-TOKENS.md) | Hongchan design exploration and six theme options |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Technical sequence and release gates |
 | [plans/](plans/) | Roadmap, tasks and verification |
 | [product_backend/](product_backend/) | Existing backend scaffold |

@@ -1,3 +1,3 @@
-export default function SignIn() {
-  return <main className="page"><p className="eyebrow">ROOM PLANNER</p><h1>Sign in</h1><p className="intro">Sign-in could not be completed. Please try again.</p><a href="/api/v1/auth/google/start/">Continue with Google</a></main>;
+﻿export default function SignIn() {
+  return <main style={{ maxWidth: 620, margin: "15vh auto", padding: 28 }}><p>ROOMSPACE</p><h1>เข้าสู่ระบบไม่สำเร็จ</h1><p>กรุณาลองเข้าสู่ระบบอีกครั้ง</p><a className="primary" href="/api/v1/auth/google/start/">เข้าสู่ระบบด้วย Google</a></main>;
 }

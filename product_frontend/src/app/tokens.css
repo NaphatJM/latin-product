@@ -1,0 +1,27 @@
+﻿:root {
+  color-scheme: light;
+  --color-background: #f6efe6;
+  --color-surface: #ffffff;
+  --color-text: #3a2416;
+  --color-text-muted: #6b4a35;
+  --color-primary: #b4532a;
+  --color-on-primary: #ffffff;
+  --color-accent: #7c2e2f;
+  --color-soft: #f2d3bc;
+  --color-border: #d9c9b7;
+  --color-error: #b91c1c;
+  --color-success: #2f6b5e;
+  --font-body: 'Anuphan Variable', 'Noto Sans Thai', sans-serif;
+  --font-display: 'Playpen Sans Thai Variable', 'Noto Sans Thai', sans-serif;
+  --font-wordmark: 'Caprasimo', serif;
+  --font-latin: 'Figtree Variable', sans-serif;
+  --font-number: 'Recursive Variable', sans-serif;
+  --radius-control: 6px;
+  --radius-surface: 8px;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --size-control-primary: 48px;
+  --size-control-secondary: 44px;
+  --content-max: 1240px;
+  --motion-ui: 200ms;
+}
