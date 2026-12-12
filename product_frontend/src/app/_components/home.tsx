@@ -1,7 +1,9 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import styles from "../hongchan.module.css";
 import { apiRequest, ApiError } from "@/lib/api";
 import { Editor } from "./scene-editor";
 
@@ -28,7 +30,7 @@ function ProductCatalog({ products, category, setCategory, style, setStyle }: { 
   const categories = Array.from(new Set(products.map(product => product.category))).sort();
   const styles = Array.from(new Set(products.flatMap(product => product.styles))).sort();
   const visible = products.filter(product => (!category || product.category === category) && (!style || product.styles.includes(style)));
-  return <section className="section catalog"><p className="kicker">CURATED FOR YOUR ROOM</p><h2>ของแต่งห้อง</h2><p>สินค้าจากร้านค้าที่คัดสรรสำหรับโปรเจกต์ของคุณ</p>
+  return <section className="section catalog"><h2>ของแต่งห้อง</h2><p>สินค้าจากร้านค้าที่คัดสรรสำหรับโปรเจกต์ของคุณ</p>
     <div className="dimensions"><label>ประเภท<select value={category} onChange={e => setCategory(e.target.value)}><option value="">ทั้งหมด</option>{categories.map(value => <option key={value} value={value}>{value}</option>)}</select></label><label>สไตล์<select value={style} onChange={e => setStyle(e.target.value)}><option value="">ทั้งหมด</option>{styles.map(value => <option key={value} value={value}>{value}</option>)}</select></label></div>
     {visible.length ? visible.map(product => <div className="product" key={product.id}><div className="product-icon">▤</div><div><strong>{product.name}</strong><small>{product.dimensions.width} × {product.dimensions.depth} × {product.dimensions.height} ม.</small>{product.sources.map((source, index) => <div key={`${source.seller}-${index}`}><small>{source.seller}{source.shop_contact && <> · ติดต่อ {source.shop_contact}</>}</small>{source.product_url && <a href={source.product_url} target="_blank" rel="noreferrer">ดูสินค้าที่ {source.seller} ↗</a>}</div>)}</div></div>) : <div className="empty">ไม่พบสินค้าในแค็ตตาล็อก</div>}
   </section>;
@@ -120,27 +122,144 @@ export default function Home() {
     try { await apiRequest("/auth/logout/", { method: "POST" }); setUser(null); setProjects([]); setProducts([]); setDirty(false); setSelected(null); }
     catch { setError("ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง"); }
   }
-  return <div className="shell">
-    <aside className="sidebar">
-      <Link className="brand" href="/"><span className="brand-mark">▦</span><span>room<span className="brand-light">space</span><small>DESIGN YOUR SPACE</small></span></Link>
-      <div className="nav-label">พื้นที่ของคุณ</div>
-      <button className="nav active" onClick={closeProject}><span>⌂</span> ภาพรวม</button>
-      {process.env.NEXT_PUBLIC_FURNITURE_DEMO === "true" && (
-        <a className="nav" href="/furniture-mvp/index.html" target="_blank" rel="noopener" aria-label="ทดลองจัดห้อง 3 มิติ (เปิดแท็บใหม่)">
-          <span aria-hidden="true">◇</span> ทดลองจัดห้อง 3 มิติ
-        </a>
-      )}
-      <div className="side-bottom"><div className="side-note"><span>✳</span><strong>ค่อย ๆ สร้างพื้นที่<br />ที่เป็นคุณ</strong><p>เริ่มจากขนาดห้อง แล้วเติมไอเดียลงไป</p></div><div className="account">{user ? <><span className="avatar">{user.username.slice(0, 1).toUpperCase()}</span><span className="account-name">{user.username}<small>บัญชีของคุณ</small></span><button onClick={logout}>ออก</button></> : <a href="/api/v1/auth/google/start/">เข้าสู่ระบบด้วย Google</a>}</div></div>
-    </aside>
-    <main className="main">
-      <header className="topbar"><span>พื้นที่ของคุณ</span><span className="top-status"><i /> {user ? "เชื่อมต่อบัญชีแล้ว" : "Room Planner PoC"}</span></header>
-      {error && <div className="alert" role="alert">{error} <button onClick={() => setError("")} aria-label="ปิด">×</button></div>}
-      <div className="content">
-        <section className="welcome"><div><p className="kicker">ยินดีต้อนรับสู่ ROOMSPACE</p><h1>พื้นที่ดี ๆ<br /><span>เริ่มที่ไอเดียของคุณ</span></h1><p>วางแผนห้องในแบบที่อยากอยู่ เริ่มจากพื้นที่ว่าง แล้วค่อยเติมสิ่งที่ใช่ลงไป</p>{user ? <a className="primary" href="#new-room">สร้างห้องใหม่ <span>＋</span></a> : <a className="primary" href="/api/v1/auth/google/start/">เข้าสู่ระบบเพื่อเริ่มต้น <span>↗</span></a>}</div><div className="hero-art" aria-hidden="true"><div className="sun"/><div className="art-wall"/><div className="art-floor"/><div className="art-window"><i/><i/></div><div className="art-frame"/><div className="art-sofa"><i/><b/></div><div className="art-table"/><div className="art-plant">✳</div><span className="art-caption">A LITTLE MORE ROOM TO LIVE</span></div></section>
-        {loading ? <p className="muted">กำลังโหลดพื้นที่ของคุณ...</p> : user ? <><section className="section"><div className="section-head"><div><p className="kicker">YOUR PROJECTS</p><h2>ห้องของคุณ <span className="count">{projects.length}</span></h2><p>ไอเดียทั้งหมดของคุณอยู่ที่นี่</p></div><a className="text-link" href="#new-room">＋ สร้างห้องใหม่</a></div><div className="project-grid">{projects.map((project, index) => <button className="project-card" key={project.id} onClick={() => void openProject(project)}><div className={`project-art art-${index % 3}`}><span>▱</span></div><div className="project-info"><strong>{project.name}</strong><span>{project.current_scene_id ? "ห้องที่บันทึกแล้ว" : "ยังไม่มีห้อง"}</span><small>อัปเดต {new Date(project.updated_at).toLocaleDateString("th-TH")}</small></div><b>↗</b></button>)}{projects.length === 0 && <div className="empty">ยังไม่มีโปรเจกต์ เริ่มสร้างห้องแรกของคุณด้านล่างได้เลย</div>}</div></section>
-        {selected && <section className="detail"><button className="close" onClick={closeProject} aria-label="ปิดรายละเอียด">×</button><p className="kicker">รายละเอียดโปรเจกต์</p><h2>{selected.project.name}</h2>{selected.scene ? <p>ห้อง {selected.scene.manifest.room.shape ?? selected.scene.manifest.room.source} · เวอร์ชัน {selected.scene.manifest.revision} · วัตถุ {selected.scene.manifest.objects.length} ชิ้น</p> : <><p>โปรเจกต์นี้ยังไม่มีห้อง ระบุขนาดเพื่อสร้างห้องในโปรเจกต์นี้</p><form className="create" onSubmit={createRoom}><div className="dimensions"><label>กว้าง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={roomWidth} onChange={e => setRoomWidth(e.target.value)} /></label><label>ยาว (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={roomLength} onChange={e => setRoomLength(e.target.value)} /></label><label>สูง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={roomHeight} onChange={e => setRoomHeight(e.target.value)} /></label></div><button className="primary" disabled={busy}>{busy ? "กำลังสร้างห้อง..." : "สร้างห้องในโปรเจกต์นี้"}</button></form></>}{selected.scene && <Editor key={`${selected.project.id}-${openGeneration}`} scene={selected.scene} products={products} onDirtyChange={setDirty} />}</section>}
-        <div className="lower-grid"><section className="section create" id="new-room"><p className="kicker">START WITH YOUR SPACE</p><h2>สร้างห้องใหม่</h2><p>ระบุขนาดห้องสี่เหลี่ยมเพื่อเริ่มโปรเจกต์</p><form onSubmit={createProject}><label>ชื่อโปรเจกต์<input required maxLength={255} value={name} onChange={e => setName(e.target.value)} placeholder="เช่น ห้องนั่งเล่นของฉัน" /></label><div className="dimensions"><label>กว้าง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={width} onChange={e => setWidth(e.target.value)} /></label><label>ยาว (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={length} onChange={e => setLength(e.target.value)} /></label><label>สูง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={height} onChange={e => setHeight(e.target.value)} /></label></div><button className="primary" disabled={busy}>{busy ? "กำลังสร้าง..." : "สร้างโปรเจกต์"} <span>＋</span></button></form></section><ProductCatalog products={products} category={category} setCategory={setCategory} style={style} setStyle={setStyle} /></div></> : <section className="section guest"><div><p className="kicker">YOUR SPACE, YOUR IDEAS</p><h2>พร้อมเริ่มจัดห้องหรือยัง?</h2><p>เข้าสู่ระบบเพื่อสร้างโปรเจกต์ส่วนตัว ดูสินค้า และทดลองจัดห้อง 3D</p></div><a className="secondary" href="/api/v1/auth/google/start/">เข้าสู่ระบบด้วย Google ↗</a></section>}
-        <footer>ROOMSPACE <span>ออกแบบพื้นที่ที่เป็นคุณ</span><span>Proof of concept</span></footer></div>
-    </main>
-  </div>;
+  const demoEnabled = process.env.NEXT_PUBLIC_FURNITURE_DEMO === "true";
+
+  return (
+    <div className={styles.site}>
+      <header className={styles.siteHeader}>
+        <div className={styles.headerInner}>
+          <Link className={styles.wordmark} href="/">hongchan</Link>
+          <nav className={styles.siteNav} aria-label="เมนูหลัก">
+            {user ? (
+              <>
+                <button className={styles.navLink} onClick={closeProject}>ห้องของฉัน</button>
+                {demoEnabled && <Link href="/design-room/">ทดลองจัดห้อง 3 มิติ</Link>}
+                <span className={styles.username}>{user.username}</span>
+                <button className={styles.outline} onClick={logout}>ออกจากระบบ</button>
+              </>
+            ) : (
+              <>
+                {demoEnabled && <Link href="#how-it-works">วิธีใช้งาน</Link>}
+                <Link className={styles.outline} href="/signin/">เข้าสู่ระบบ</Link>
+              </>
+            )}
+          </nav>
+        </div>
+      </header>
+
+      <main className={styles.content}>
+        {error && (
+          <div className="alert" role="alert">
+            {error} <button onClick={() => setError("")} aria-label="ปิด">×</button>
+          </div>
+        )}
+        {loading ? <p className={styles.loading} role="status">กำลังโหลด…</p> : user ? (
+          <>
+            <section className={styles.projectSection}>
+              <div className={styles.sectionHeading}>
+                <div>
+                  <h1>ห้องของฉัน</h1>
+                  <p>จัดการห้องที่บันทึกไว้และสร้างห้องใหม่</p>
+                </div>
+                <a className={styles.action} href="#new-room">สร้างห้องใหม่</a>
+              </div>
+              <div className="project-grid">
+                {projects.map(project => (
+                  <button className="project-card" key={project.id} onClick={() => void openProject(project)}>
+                    <div className={styles.projectInfo}>
+                      <strong>{project.name}</strong>
+                      <span>{project.current_scene_id ? "ห้องที่บันทึกแล้ว" : "ยังไม่มีห้อง"}</span>
+                      <small>อัปเดต {new Date(project.updated_at).toLocaleDateString("th-TH")}</small>
+                    </div>
+                  </button>
+                ))}
+                {projects.length === 0 && <p className="empty">เริ่มสร้างห้องแรกของคุณได้เลย</p>}
+              </div>
+            </section>
+
+            {selected && (
+              <section className="detail">
+                <button className="close" onClick={closeProject} aria-label="ปิดรายละเอียด">×</button>
+                <h2>{selected.project.name}</h2>
+                {selected.scene ? (
+                  <>
+                    <p>เวอร์ชัน {selected.scene.manifest.revision} · วัตถุ {selected.scene.manifest.objects.length} ชิ้น</p>
+                    <Editor key={`${selected.project.id}-${openGeneration}`} scene={selected.scene} products={products} onDirtyChange={setDirty} />
+                  </>
+                ) : (
+                  <>
+                    <p>ระบุขนาดเพื่อสร้างห้องในโปรเจกต์นี้</p>
+                    <form className="create" onSubmit={createRoom}>
+                      <div className="dimensions">
+                        <label>กว้าง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={roomWidth} onChange={event => setRoomWidth(event.target.value)} /></label>
+                        <label>ยาว (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={roomLength} onChange={event => setRoomLength(event.target.value)} /></label>
+                        <label>สูง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={roomHeight} onChange={event => setRoomHeight(event.target.value)} /></label>
+                      </div>
+                      <button className={styles.action} disabled={busy}>{busy ? "กำลังสร้างห้อง…" : "สร้างห้องในโปรเจกต์นี้"}</button>
+                    </form>
+                  </>
+                )}
+              </section>
+            )}
+
+            <div className={styles.projectTools}>
+              <section className={styles.panel} id="new-room">
+                <h2>สร้างห้องใหม่</h2>
+                <p>ระบุขนาดห้องสี่เหลี่ยมเพื่อเริ่มโปรเจกต์</p>
+                <form onSubmit={createProject}>
+                  <label>ชื่อโปรเจกต์<input required maxLength={255} value={name} onChange={event => setName(event.target.value)} placeholder="เช่น ห้องนั่งเล่นของฉัน" /></label>
+                  <div className="dimensions">
+                    <label>กว้าง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={width} onChange={event => setWidth(event.target.value)} /></label>
+                    <label>ยาว (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={length} onChange={event => setLength(event.target.value)} /></label>
+                    <label>สูง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={height} onChange={event => setHeight(event.target.value)} /></label>
+                  </div>
+                  <button className={styles.action} disabled={busy}>{busy ? "กำลังสร้าง…" : "สร้างโปรเจกต์"}</button>
+                </form>
+              </section>
+              <ProductCatalog products={products} category={category} setCategory={setCategory} style={style} setStyle={setStyle} />
+            </div>
+          </>
+        ) : (
+          <>
+            <section className={styles.hero}>
+              <div>
+                <h1>ถ่ายรูปห้อง<br />แล้วลองวางของจริงก่อนซื้อ</h1>
+                <p>ลองจัดเฟอร์นิเจอร์ในห้อง 3 มิติ เปลี่ยนตำแหน่งและเลือกรูปแบบที่เหมาะกับพื้นที่ของคุณ</p>
+                {demoEnabled ? (
+                  <div className={styles.heroActions}>
+                    <Link className={styles.action} href="/design-room/">ลองจัดห้อง</Link>
+                    <a className={styles.outline} href="#how-it-works">ดูวิธีใช้งาน</a>
+                  </div>
+                ) : (
+                  <Link className={styles.action} href="/signin/">เข้าสู่ระบบเพื่อเริ่มต้น</Link>
+                )}
+              </div>
+              {demoEnabled && (
+                <Image
+                  className={styles.heroImage}
+                  src="/furniture-mvp/assets/template.png"
+                  alt="ตัวอย่างห้องนอนใน Habitat"
+                  width={960}
+                  height={720}
+                  sizes="(max-width: 760px) 100vw, 48vw"
+                  unoptimized
+                  preload
+                />
+              )}
+            </section>
+            {demoEnabled && (
+              <section className={styles.steps} id="how-it-works">
+                <h2>วิธีใช้งาน</h2>
+                <ol>
+                  <li><strong>เลือกห้อง</strong><p>เปิดห้องตัวอย่าง เลือกเทมเพลต หรือลองเลือกรูปเพื่อดูห้องจำลอง</p></li>
+                  <li><strong>จัดเฟอร์นิเจอร์</strong><p>เลือกของจากคลัง แล้วลากเพื่อขยับหรือหมุนในห้อง</p></li>
+                  <li><strong>บันทึกแบบ</strong><p>เก็บแบบจัดห้องไว้ในเบราว์เซอร์หรือส่งออกเป็นไฟล์ JSON</p></li>
+                </ol>
+              </section>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
 }

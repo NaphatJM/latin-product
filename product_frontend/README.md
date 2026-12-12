@@ -4,7 +4,7 @@ Next.js App Router with TypeScript. The browser slice connects project creation,
 
 ## Local development
 
-The default Compose stack starts the separate frontend image and links to the local Furniture MVP. To use the standalone Next.js development server, stop the Compose frontend and follow these steps.
+The default Compose stack starts the separate frontend image and renders the local Habitat editor as a React workspace on `/design-room/`. It shares the renderer and assets with the standalone Furniture MVP and saves layouts in the browser. To use the standalone Next.js development server, stop the Compose frontend and follow these steps.
 
 1. Start the split backend stack from the repository root: `docker compose -f compose.backend.yml up --build -d`.
 2. In this directory run `npm ci`, then `npm run dev`. Open http://localhost:3000.
@@ -29,6 +29,7 @@ The frontend follows the reference project's App Router organization while keepi
 | `src/app/` | Route entry points, application layout and global styles. Keep route files small. |
 | `src/app/_components/` | Components specific to the home route, including the editor and room geometry. Private folders do not create routes. |
 | `src/app/signin/` | Sign-in route. Place route-specific components beside their route as they grow. |
+| `src/app/design-room/` | React workspace for the local Habitat editor. |
 | `src/lib/` | Shared browser integration helpers, including the same-origin API and CSRF handling. |
 | `public/room-studio/` | Original standalone Room Studio reference assets. |
 | `demos/furniture-mvp/` | Habitat and the earlier Three.js prototype with bundled assets. The local Compose build opts in with `NEXT_PUBLIC_FURNITURE_DEMO=true`. |
