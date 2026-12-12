@@ -5,7 +5,7 @@ import ts from "typescript";
 
 // Compile the same TSX used by the editor without adding a test dependency.
 // The tested geometry function is independent of React and Three.js rendering.
-const source = readFileSync(new URL("../src/app/room-geometry.tsx", import.meta.url), "utf8");
+const source = readFileSync(new URL("../src/app/_components/room-geometry.tsx", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;

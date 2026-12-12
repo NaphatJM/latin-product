@@ -18,6 +18,21 @@ The local proxy is a development integration aid, not an approved deployment top
 
 The new npm lockfile pins the complete frontend dependency tree for reproducible installs. Next.js (MIT) provides the browser application and server-side development proxy; React and React DOM (MIT) provide the UI runtime. Three.js (MIT) and React Three Fiber (MIT) are browser-side foundations for the planned 3D editor. TypeScript and the React, Node and Three.js type packages (Apache-2.0 or MIT as published) provide development-time type checking. ESLint and eslint-config-next (MIT) provide development-time linting. These packages stay in the frontend runtime or tooling and do not add dependencies to Django or the AI worker.
 
+## Project structure
+
+The frontend follows the reference project's App Router organization while keeping its own Django session and Scene v1 contracts:
+
+| Path | Responsibility |
+| --- | --- |
+| `src/app/` | Route entry points, application layout and global styles. Keep route files small. |
+| `src/app/_components/` | Components specific to the home route, including the editor and room geometry. Private folders do not create routes. |
+| `src/app/signin/` | Sign-in route. Place route-specific components beside their route as they grow. |
+| `src/lib/` | Shared browser integration helpers, including the same-origin API and CSRF handling. |
+| `public/room-studio/` | Original standalone Room Studio reference assets. |
+| `tests/` | Frontend checks, including Scene v1 room geometry. |
+
+As features grow, keep route-specific code near its route; move components or types into shared directories only when multiple features need them. Do not copy the reference application's authentication, API transport or dependencies without a corresponding project contract.
+
 ## Current browser slice
 
 The home screen reads the active session, lists projects and curated products, creates a rectangular manual room, and opens a Scene v1 editor through the same-origin API. The original standalone source remains in `public/room-studio/` as a reference, while the integrated editor uses Scene v1. Full browser acceptance remains open under TASK-02 and TASK-07.
