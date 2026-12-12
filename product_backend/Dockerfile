@@ -57,7 +57,6 @@ RUN npm run build
 
 
 FROM redis:8-bookworm AS redis-runtime
-FROM minio/minio:RELEASE.2025-07-23T15-54-02Z AS minio-runtime
 
 
 FROM postgres:18-trixie AS all-in-one
@@ -71,7 +70,6 @@ COPY --from=runtime --chown=appuser:appuser /app /app
 COPY --from=frontend-build /usr/local/bin/node /usr/local/bin/node
 COPY --from=frontend-build --chown=appuser:appuser /frontend /frontend
 COPY --from=redis-runtime /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/local/bin/
-COPY --from=minio-runtime /usr/bin/minio /usr/local/bin/minio
 COPY --chmod=755 container/start.sh /usr/local/bin/room-planner-start
 COPY --chmod=755 container/bootstrap.sh /usr/local/bin/room-planner-bootstrap
 COPY --chmod=755 container/health.sh /usr/local/bin/room-planner-health
@@ -80,7 +78,7 @@ ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 BACKEND_ORIGIN=http://127.0.0.1:8000 \
     DJANGO_SETTINGS_MODULE=product_backend.settings.settings DJANGO_READ_DOT_ENV_FILE=False
 WORKDIR /app
-EXPOSE 3000 8000 9000 9001
+EXPOSE 3000 8000
 STOPSIGNAL SIGTERM
 ENTRYPOINT ["/usr/local/bin/room-planner-start"]
 CMD []

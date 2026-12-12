@@ -40,7 +40,7 @@ Retries use stage checkpoints whose input hashes, configuration, adapter/model v
 
 ## Deployment
 
-The default local Compose stack builds Next.js and Django separately. Next.js serves the browser on port 3000 and forwards same-origin API requests to Django at `web:8000` on the Compose network. Django and Celery use the backend image. PostgreSQL, Redis and MinIO each use a persistent volume. The legacy Supervisor bundle is available in `compose.bundle.yml` for access to its separate local volumes.
+The default local Compose stack builds Next.js and Django separately. Next.js serves the browser on port 3000 and forwards same-origin API requests to Django at `web:8000` on the Compose network. Django and Celery use the backend image. PostgreSQL, Redis and MinIO each use a persistent volume. The Supervisor bundle in `compose.bundle.yml` uses its own PostgreSQL and Redis volumes and connects to an existing S3-compatible bucket.
 
 The local Compose frontend includes the Habitat Furniture MVP and the earlier Three.js prototype from `product_frontend/demos/furniture-mvp/`. The `/design-room/` React workspace shares the Habitat renderer, bundled GLBs and browser-local layout format with the standalone demo. Private projects use the product editor, Scene v1 and Django revisions. Blender, research code and modeling outputs live outside both image build contexts.
 

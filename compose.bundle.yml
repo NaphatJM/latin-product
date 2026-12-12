@@ -1,12 +1,12 @@
 name: room-planner
 
 x-storage: &storage
-  DJANGO_UPLOAD_BUCKET: ${DJANGO_UPLOAD_BUCKET:-task04-private}
-  DJANGO_UPLOAD_S3_ENDPOINT: ${BUNDLE_S3_ENDPOINT:-http://127.0.0.1:9000}
-  DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT: ${DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+  DJANGO_UPLOAD_BUCKET: ${DJANGO_UPLOAD_BUCKET:?Set the external bucket name}
+  DJANGO_UPLOAD_S3_ENDPOINT: ${BUNDLE_S3_ENDPOINT:-${DJANGO_UPLOAD_S3_ENDPOINT:?Set the external S3 endpoint}}
+  DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT: ${DJANGO_UPLOAD_S3_PUBLIC_ENDPOINT:-${BUNDLE_S3_ENDPOINT:-${DJANGO_UPLOAD_S3_ENDPOINT:?Set the external S3 endpoint}}}
   DJANGO_UPLOAD_URL_SECONDS: ${DJANGO_UPLOAD_URL_SECONDS:-300}
-  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-${MINIO_ROOT_USER:-task04-local}}
-  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-${MINIO_ROOT_PASSWORD:-task04-local-development}}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
   AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
 
 x-app: &app
@@ -34,9 +34,6 @@ x-app: &app
     POSTGRES_DB: ${POSTGRES_DB:-product_backend}
     POSTGRES_USER: ${POSTGRES_USER:-product_backend}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-product_backend}
-    MINIO_ROOT_USER: ${MINIO_ROOT_USER:-task04-local}
-    MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-task04-local-development}
-    MINIO_API_CORS_ALLOW_ORIGIN: ${MINIO_API_CORS_ALLOW_ORIGIN:-${MINIO_CORS_ORIGINS:-http://localhost:8000,http://localhost:3000,http://127.0.0.1:3000}}
 
 services:
   web:
@@ -45,12 +42,9 @@ services:
     ports:
       - "${FRONTEND_BIND:-${BIND_ADDRESS:-127.0.0.1}:3000}:3000"
       - "${BACKEND_BIND:-${BIND_ADDRESS:-127.0.0.1}:8000}:8000"
-      - "${MINIO_API_BIND:-${BIND_ADDRESS:-127.0.0.1}:9000}:9000"
-      - "${MINIO_CONSOLE_BIND:-${BIND_ADDRESS:-127.0.0.1}:9001}:9001"
     volumes:
       - postgres_bundle_data:/var/lib/postgresql
       - redis_bundle_data:/data/redis
-      - minio_bundle_data:/data/minio
     healthcheck:
       test: [CMD, /usr/local/bin/room-planner-health]
       interval: 10s
@@ -63,4 +57,3 @@ services:
 volumes:
   postgres_bundle_data:
   redis_bundle_data:
-  minio_bundle_data:
