@@ -1,1 +1,13 @@
+# Local MCP starter kit and generated run artifacts
+/room-mcp-agents.zip
+/output/
+/runs/
+/blender/output/
+/blender/runs/
+/blender/input/
+!/blender/input/README.md
+
+# Local Blender and Python state
+*.blend1
+__pycache__/
 .env

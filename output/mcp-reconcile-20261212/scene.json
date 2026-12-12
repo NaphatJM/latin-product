@@ -1,0 +1,26 @@
+{
+  "format_version": 1,
+  "model": "room.glb",
+  "coordinate_system": "gltf_y_up",
+  "scale_accuracy": "relative_only",
+  "objects": [
+    {
+      "object_id": "10000000-0000-4000-8000-000000000001",
+      "asset_id": "chair_01",
+      "category": "furniture",
+      "editable": true,
+      "node_index": 2,
+      "node_name": "Furniture_Chair_01",
+      "mesh_nodes": 2
+    },
+    {
+      "object_id": "10000000-0000-4000-8000-000000000002",
+      "asset_id": "table_01",
+      "category": "furniture",
+      "editable": true,
+      "node_index": 5,
+      "node_name": "Furniture_Table_01",
+      "mesh_nodes": 2
+    }
+  ]
+}

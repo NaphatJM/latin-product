@@ -1,0 +1,7 @@
+{
+  "scope": "GLB header, chunks, default-scene hierarchy, asset IDs, basic mesh references and external URIs",
+  "full_khronos_validation": "not_run_by_this_script",
+  "visual_qa": "not_run_by_this_script",
+  "status": "pass",
+  "asset_count": 1
+}

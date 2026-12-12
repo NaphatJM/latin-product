@@ -1,0 +1,7 @@
+{
+  "scope": "internal_poc_placeholder_not_backend_asset_records",
+  "scene_id": "6b2d54d3-015b-57b6-bb87-a83f788bbe10",
+  "room_asset_id": "3c1d3c99-404e-57c2-a361-460ad3f9797c",
+  "asset_uuid_by_asset_id": {},
+  "notes": "Vision phase will add the discovered local asset keys. This mapping must be populated before internal POC export and replaced by scoped backend Asset records before API publication."
+}

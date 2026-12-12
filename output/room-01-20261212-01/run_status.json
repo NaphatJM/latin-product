@@ -1,0 +1,10 @@
+{
+  "run_id": "room-01-20261212-01",
+  "reference_image": "blender/input/room_01.jpg",
+  "status": "in_progress",
+  "completed_phases": ["preflight", "vision_analyst", "room_architect", "furniture_artist", "material_artist", "scene_composer"],
+  "completed_phases": ["preflight", "vision_analyst", "room_architect", "furniture_artist", "material_artist", "scene_composer", "visual_refinement_round_4", "quality_reinspection_round_4"],
+  "current_phase": "web_export_engineer",
+  "agents": {"vision_analyst": "completed", "room_architect": "completed", "furniture_artist": "completed", "material_artist": "refinement_completed", "scene_composer": "extra_refinement_completed", "quality_inspector": "pass_internal_poc", "web_export_engineer": "in_progress"},
+  "notes": ["Desktop Blender MCP protocol 19 connected.", "Observed and inferred geometry separated in blueprint.", "Room01_Run architecture has ten UUID-tagged roots and 183 mesh children; architecture checkpoint saved.", "Bed_01 has 17 shaped mesh children; furniture checkpoint saved.", "Nineteen PBR materials tuned; materials checkpoint saved.", "Owner authorized exactly one extra targeted refinement round after QA failed with two major issues.", "Root cause: striped wall outside reference camera projection; right window fill light produces diagonal blind wedge on a continuous fabric face.", "Saved pre_refine_04.blend before changes. Blender exited during first combined render attempt; reopened checkpoint and restored native MCP connection.", "Round-4 QA passed for internal POC only. First export validation caught 3 GLB scenes; failed-v1 artifacts preserved under exports/failed-v1. Active-scene-only v2 export is in progress."]
+}

@@ -1,0 +1,9 @@
+{
+  "run_id": "batch_20261212_01/room_03",
+  "reference_image": "blender/input/room_03.jpg",
+  "status": "in_progress",
+  "current_phase": "furniture_artist",
+  "completed_phases": ["input_and_mcp_preflight", "vision_analyst", "room_architect"],
+  "agents": {"vision_analyst": "completed", "room_architect": "completed", "furniture_artist": "in_progress", "material_artist": "pending", "scene_composer": "pending", "quality_inspector": "pending", "web_export_engineer": "pending"},
+  "notes": ["Vision identified 18 unique roots for a dim bedroom/study.", "Room03_Batch architecture completed with 8 tagged roots and 46 meshes; architecture checkpoint saved. Room02_Batch and original Scene preserved."]
+}

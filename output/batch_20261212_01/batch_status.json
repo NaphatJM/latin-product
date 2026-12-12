@@ -1,0 +1,8 @@
+{
+  "batch_id": "batch_20261212_01",
+  "status": "in_progress",
+  "sequence": ["room_02", "room_03"],
+  "room_02": {"status": "internal_poc_complete", "reference": "blender/input/room_02.jpeg", "production_ready": false},
+  "room_03": {"status": "furniture_modeling", "reference": "blender/input/room_03.jpg"},
+  "web_api_publication": "blocked_until_scoped_backend_asset_records_exist"
+}

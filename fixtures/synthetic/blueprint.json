@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "coordinate_system": "blender_z_up_relative",
+  "reference_images": ["synthetic://room-axis-fixture"],
+  "room": {
+    "size": [6, 4, 3],
+    "notes": "Synthetic room for contract and axis validation only."
+  },
+  "objects": [
+    {
+      "object_id": "10000000-0000-4000-8000-000000000001",
+      "asset_id": "chair_01",
+      "category": "furniture",
+      "position": [1, 0, 0],
+      "rotation_z_rad": 0,
+      "size": [1, 1, 1],
+      "material_hint": "matte blue",
+      "visibility": "observed",
+      "evidence": "Synthetic axis fixture",
+      "priority": "high"
+    }
+  ],
+  "assumptions": ["Dimensions are relative and intentionally synthetic."]
+}
+

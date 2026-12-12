@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "room": {
+    "path": "assets/rooms/room.glb",
+    "source": "output/batch_20261212_01/room_02/room.glb"
+  },
+  "assets": [
+    {
+      "id": "kenney-lounge-sofa",
+      "name": "Lounge Sofa",
+      "category": "Seating",
+      "path": "assets/furniture/sofa.glb",
+      "thumbnail": "assets/thumbs/sofa.webp",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "license": "CC0-1.0",
+      "attribution": "Kenney Furniture Kit (attribution not required; appreciated)",
+      "editableMaterialSlots": ["all"],
+      "materialNames": ["carpet", "wood"],
+      "colorPresets": ["warmWhite", "charcoal", "sage"],
+      "sizePresets": ["small", "medium", "large"],
+      "defaultVariant": "medium"
+    },
+    {
+      "id": "kenney-modern-chair",
+      "name": "Modern Chair",
+      "category": "Seating",
+      "path": "assets/furniture/chair.glb",
+      "thumbnail": "assets/thumbs/chair.webp",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "license": "CC0-1.0",
+      "attribution": "Kenney Furniture Kit (attribution not required; appreciated)",
+      "editableMaterialSlots": ["all"],
+      "materialNames": ["metal", "carpetBlue"],
+      "colorPresets": ["warmWhite", "charcoal", "sage"],
+      "sizePresets": ["small", "medium", "large"],
+      "defaultVariant": "medium"
+    },
+    {
+      "id": "kenney-coffee-table",
+      "name": "Coffee Table",
+      "category": "Tables",
+      "path": "assets/furniture/table.glb",
+      "thumbnail": "assets/thumbs/table.webp",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "license": "CC0-1.0",
+      "attribution": "Kenney Furniture Kit (attribution not required; appreciated)",
+      "editableMaterialSlots": ["all"],
+      "materialNames": ["wood"],
+      "colorPresets": ["oak", "charcoal", "white"],
+      "sizePresets": ["small", "medium", "large"],
+      "defaultVariant": "medium"
+    },
+    {
+      "id": "kenney-double-bed",
+      "name": "Double Bed",
+      "category": "Bedroom",
+      "path": "assets/furniture/bed.glb",
+      "thumbnail": "assets/thumbs/bed.webp",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "license": "CC0-1.0",
+      "attribution": "Kenney Furniture Kit (attribution not required; appreciated)",
+      "editableMaterialSlots": ["all"],
+      "materialNames": ["carpetWhite", "wood", "metal", "carpet"],
+      "colorPresets": ["warmWhite", "sage", "charcoal"],
+      "sizePresets": ["small", "medium", "large"],
+      "defaultVariant": "medium"
+    },
+    {
+      "id": "kenney-bookcase-cabinet",
+      "name": "Bookcase Cabinet",
+      "category": "Storage",
+      "path": "assets/furniture/cabinet.glb",
+      "thumbnail": "assets/thumbs/cabinet.webp",
+      "sourceUrl": "https://kenney.nl/assets/furniture-kit",
+      "license": "CC0-1.0",
+      "attribution": "Kenney Furniture Kit (attribution not required; appreciated)",
+      "editableMaterialSlots": ["all"],
+      "materialNames": ["wood"],
+      "colorPresets": ["oak", "white", "charcoal"],
+      "sizePresets": ["small", "medium", "large"],
+      "defaultVariant": "medium"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "scene_id": "10000000-0000-4000-8000-000000000010",
+  "revision": 1,
+  "units": "meter",
+  "scale_calibrated": false,
+  "up_axis": "Y",
+  "room": {
+    "background_asset_id": "10000000-0000-4000-8000-000000000020"
+  },
+  "objects": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "name": "chair_01",
+      "category": "furniture",
+      "asset_id": "10000000-0000-4000-8000-000000000021",
+      "transform": {
+        "position": [1, 0, 0],
+        "rotation": [0, 0, 0],
+        "scale": [1, 1, 1]
+      }
+    }
+  ]
+}
+

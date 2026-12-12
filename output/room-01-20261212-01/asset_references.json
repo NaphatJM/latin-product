@@ -1,0 +1,19 @@
+{
+  "scope": "internal_poc_placeholder_not_backend_asset_records",
+  "scene_id": "f5d13b13-ea39-5406-be02-5cea810a2889",
+  "room_asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+  "asset_uuid_by_asset_id": {
+    "room_floor": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+    "room_left_wall": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+    "room_back_wall": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+    "room_right_wall": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+    "room_ceiling": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+    "window_back": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+    "window_right": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+    "shade_back": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+    "shade_right": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+    "ceiling_lights": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+    "bed_01": "dfdda3da-073a-5df0-b226-2bc815bae28c"
+  },
+  "notes": "One canonical room.glb contains all independently editable root nodes. The repeated UUID is an asset reference to that single file, not an object identity. This local UUID is not a scoped backend Asset record; Web API publication remains blocked until the backend registers and validates the artifact and substitutes its actual Asset UUID."
+}

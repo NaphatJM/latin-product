@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "checks": [
+    "two_editable_roots",
+    "materials",
+    "parented_mesh_children",
+    "stable_metadata"
+  ],
+  "asset_ids": [
+    "chair_01",
+    "table_01"
+  ]
+}
