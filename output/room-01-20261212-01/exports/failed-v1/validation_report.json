@@ -1,0 +1,14 @@
+{
+  "scope": "Internal POC GLB and Manifest v1 independent export review",
+  "status": "fail",
+  "structural_validator": "pass: default Room01_Run scene has 11 editable roots",
+  "asset_count": 11,
+  "manifest_v1": "pass: 11 identities match blueprint and exported root metadata; transform vectors match GLB root transforms",
+  "coordinate_conversion": "pass: exported root positions equal (x, z, -y) from Blender blueprint once; positive scales",
+  "resources": "pass: no images or external resource URIs",
+  "scene_isolation": "fail: GLB contains 3 scenes, including MCP_Reconcile with two synthetic furniture roots and original Scene with Cube; default scene is Room01_Run",
+  "full_khronos_validation": "not_run",
+  "visual_qa": "pass_for_internal_poc_only: see qa.json",
+  "web_publication": "blocked",
+  "recommended_fix": "Export a new version with Blender glTF use_active_scene=True and rerun validation; preserve this failed artifact. Blender operator property was verified available. Backend Asset UUID registration remains separate."
+}

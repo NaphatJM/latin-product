@@ -1,0 +1,27 @@
+{
+  "status": "pass",
+  "scope": "internal_poc",
+  "production_ready": false,
+  "reference_image": "blender/input/room_01.jpg",
+  "reviewed_previews": ["previews/composed_01.png", "previews/composed_02.png", "previews/composed_03.png", "previews/composed_04.png", "previews/top_01.png", "previews/reference_refine_04.png", "previews/isometric_refine_04.png", "previews/top_cutaway_refine_04.png", "previews/closeup_shade_right_04.png", "previews/closeup_left_wall_04.png"],
+  "checks": [
+    {"name": "visible_inventory", "status": "pass", "evidence": "One bed, two shaded windows, striped left wall, wood floor, skirting and two downlights are represented; no extra furniture is visible."},
+    {"name": "editable_hierarchy_and_identity", "status": "pass", "evidence": "After round 4, live Room01_Run has 11 unique top-level asset roots and 200 nonempty mesh descendants. No duplicate object_id or asset_id, missing metadata, nested root, hidden root, or untagged mesh was found."},
+    {"name": "materials_and_resources", "status": "pass", "evidence": "All 200 meshes have material slots; no used external image textures were found. Solid-color Principled materials are suitable for this POC GLB export."},
+    {"name": "floor_contact", "status": "pass", "evidence": "The bed's minimum world-space mesh vertex z is 0.0; no obvious floating gap in the previews."},
+    {"name": "visual_similarity", "status": "pass", "evidence": "For internal POC scope, reference_refine_04.png retains the striped left wall at roughly the source's image share and the right-shade closeup no longer shows the sharp diagonal wedge. The one-bed, two-window room remains recognizable. The bed, floor, blinds, and lighting are stylized and less photographic than the source."},
+    {"name": "UV_texture_readiness", "status": "not_tested", "evidence": "194 meshes have no UV layer; current solid PBR materials do not depend on image UVs. Future image-texture use requires unwrapping."},
+    {"name": "hidden_geometry", "status": "blocked", "evidence": "The single photo cannot verify the bed underside, upper window frames, unseen wall or exterior view."},
+    {"name": "top_view_collision", "status": "pass", "evidence": "top_cutaway_refine_04.png removes ceiling occlusion and shows plausible bed clearance from adjacent walls with no gross collision; sub-surface intersections were not physically simulated."}
+  ],
+  "issues": [
+    {"severity": "minor", "asset_id": "room_floor", "evidence": "The new wood floor is substantially darker, yet the right foreground still reads lighter and more uniformly segmented than the reference's dark walnut grain.", "proposed_fix": "Add richer plank variation and wood texture in a later fidelity pass if licensed textures and UVs are introduced."},
+    {"severity": "minor", "asset_id": "shade_back", "evidence": "The rear Roman blind retains a hard segmented appearance and both blinds are more opaque than the softly translucent fabric in the source.", "proposed_fix": "Tune fabric shading and subtle folds in a later fidelity pass."},
+    {"severity": "minor", "asset_id": "bed_01", "evidence": "The bed is recognizable and independently editable, but the duvet and pillows remain cleaner and less draped than in the photo; brown piping is understated.", "proposed_fix": "Increase asymmetric fabric folds and brown trim contrast in a later fidelity pass."},
+    {"severity": "minor", "asset_id": "ceiling_lights", "evidence": "The downlights remain faint disks rather than bright recessed spots in the reference.", "proposed_fix": "Adjust visible emissive trim and exposure in a later fidelity pass."}
+  ],
+  "prior_review": {"status": "fail", "visual_refinement_rounds_used": 3, "major_issues": ["room_left_wall was almost cropped out of composed_04.png", "shade_right had a sharp diagonal wedge in composed_04.png"], "minor_issues": ["floor too pale", "bed linens and trim too clean", "downlights too faint"], "resolution": "Owner-authorized fourth round restored wall framing, removed the shade wedge, and darkened the floor. Earlier composed_01.png through composed_04.png remain preserved."},
+  "recommendation": "PASS for clearly labeled internal POC export of the editable full-scene GLB. Two previous major issues are resolved; remaining visual deviations are minor for POC scope. Do not describe this as production-ready or photorealistic, and retain this QA report with the artifact. GLB structure and Web Manifest agreement still require the export engineer's independent validation.",
+  "visual_refinement_rounds_used": 4,
+  "visual_refinement_rounds_remaining": 0
+}

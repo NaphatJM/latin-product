@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "coordinate_system": "blender_z_up_relative",
+  "reference_images": ["blender/input/room_01.jpg"],
+  "room": {
+    "size": [4.2, 4.8, 2.65],
+    "notes": "Relative proportions only. x increases left to right in the image, y from camera toward the rear wall, z upward. The front wall is outside the photographed view."
+  },
+  "objects": [
+    {"object_id":"20000000-0000-4000-8000-000000000001","asset_id":"room_floor","category":"room_shell","position":[2.1,2.4,0],"rotation_z_rad":0,"size":[4.2,4.8,0.08],"material_hint":"medium dark warm walnut plank floor, alternating boards","visibility":"observed","evidence":"Wood grain planks span the foreground floor.","priority":"high"},
+    {"object_id":"20000000-0000-4000-8000-000000000002","asset_id":"room_left_wall","category":"room_shell","position":[0,2.4,1.325],"rotation_z_rad":0,"size":[0.08,4.8,2.65],"material_hint":"white with narrow pale rose vertical stripes","visibility":"observed","evidence":"Striped accent wall fills the left image border.","priority":"high"},
+    {"object_id":"20000000-0000-4000-8000-000000000003","asset_id":"room_back_wall","category":"room_shell","position":[2.1,4.8,1.325],"rotation_z_rad":0,"size":[4.2,0.08,2.65],"material_hint":"warm matte off-white paint with brown wood skirting","visibility":"observed","evidence":"Rear wall carries the window behind the bed.","priority":"high"},
+    {"object_id":"20000000-0000-4000-8000-000000000004","asset_id":"room_right_wall","category":"room_shell","position":[4.2,2.4,1.325],"rotation_z_rad":0,"size":[0.08,4.8,2.65],"material_hint":"warm matte off-white paint with brown wood skirting","visibility":"observed","evidence":"Right wall carries a second window and continues to the foreground.","priority":"high"},
+    {"object_id":"20000000-0000-4000-8000-000000000005","asset_id":"room_ceiling","category":"room_shell","position":[2.1,2.4,2.65],"rotation_z_rad":0,"size":[4.2,4.8,0.08],"material_hint":"matte white ceiling","visibility":"observed","evidence":"White ceiling and two downlights are visible.","priority":"medium"},
+    {"object_id":"20000000-0000-4000-8000-000000000006","asset_id":"window_back","category":"window","position":[2.05,4.79,1.48],"rotation_z_rad":0,"size":[1.50,0.10,0.78],"material_hint":"white PVC frame and cool bright translucent glass","visibility":"partially_observed","evidence":"Lower glazing and mullion visible beneath Roman shade on rear wall.","priority":"high"},
+    {"object_id":"20000000-0000-4000-8000-000000000007","asset_id":"window_right","category":"window","position":[4.19,3.12,1.48],"rotation_z_rad":1.57079632679,"size":[1.78,0.10,0.78],"material_hint":"white PVC frame and cool bright translucent glass","visibility":"partially_observed","evidence":"Lower glazing and mullion visible beneath Roman shade on right wall.","priority":"high"},
+    {"object_id":"20000000-0000-4000-8000-000000000008","asset_id":"shade_back","category":"window_covering","position":[2.05,4.71,2.12],"rotation_z_rad":0,"size":[1.60,0.07,1.12],"material_hint":"cream translucent Roman blind with stitched horizontal folds","visibility":"observed","evidence":"Cream blind extends from near ceiling to just above lower window glass.","priority":"high"},
+    {"object_id":"20000000-0000-4000-8000-000000000009","asset_id":"shade_right","category":"window_covering","position":[4.10,3.12,2.12],"rotation_z_rad":1.57079632679,"size":[1.88,0.07,1.12],"material_hint":"cream translucent Roman blind with stitched horizontal folds","visibility":"observed","evidence":"Matching cream blind with broad lower band covers upper right window.","priority":"high"},
+    {"object_id":"20000000-0000-4000-8000-000000000010","asset_id":"ceiling_lights","category":"fixture","position":[2.1,2.4,2.62],"rotation_z_rad":0,"size":[2.1,2.1,0.05],"material_hint":"two small white recessed downlights","visibility":"observed","evidence":"One light near upper left and one near the rear-right of ceiling.","priority":"medium"},
+    {"object_id":"20000000-0000-4000-8000-000000000011","asset_id":"bed_01","category":"furniture","position":[2.73,2.82,0],"rotation_z_rad":0,"size":[1.64,2.40,1.06],"material_hint":"white quilted duvet, two white pillows, soft upholstered mattress and brown edge piping","visibility":"partially_observed","evidence":"Only furniture in view; head at rear wall, two distinct pillows, draped white duvet and dark brown hem at foot.","priority":"high"}
+  ],
+  "assumptions": [
+    "All dimensions are nominal and inferred from one perspective image.",
+    "The front wall, bed support frame, hidden window upper frames, exterior view, and unseen back surfaces are inferred or omitted.",
+    "Window recess depth and the true number of floor boards are approximate.",
+    "No nightstands, decor, or unseen furniture are invented."
+  ]
+}

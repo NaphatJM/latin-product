@@ -1,0 +1,143 @@
+{
+  "format_version": 1,
+  "model": "room.glb",
+  "coordinate_system": "gltf_y_up",
+  "scale_accuracy": "relative_only",
+  "objects": [
+    {
+      "object_id": "30000000-0000-4000-8000-000000000007",
+      "asset_id": "curtain_back",
+      "category": "window_covering",
+      "editable": true,
+      "node_index": 5,
+      "node_name": "curtain_back",
+      "mesh_nodes": 5
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-000000000008",
+      "asset_id": "bed_01",
+      "category": "furniture",
+      "editable": true,
+      "node_index": 43,
+      "node_name": "R02_bed_01",
+      "mesh_nodes": 37
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-00000000000a",
+      "asset_id": "chair_01",
+      "category": "furniture",
+      "editable": true,
+      "node_index": 50,
+      "node_name": "R02_chair_01",
+      "mesh_nodes": 6
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-000000000009",
+      "asset_id": "desk_01",
+      "category": "furniture",
+      "editable": true,
+      "node_index": 61,
+      "node_name": "R02_desk_01",
+      "mesh_nodes": 10
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-00000000000d",
+      "asset_id": "desk_art",
+      "category": "decor",
+      "editable": true,
+      "node_index": 69,
+      "node_name": "R02_desk_art",
+      "mesh_nodes": 7
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-00000000000e",
+      "asset_id": "desk_plant",
+      "category": "decor",
+      "editable": true,
+      "node_index": 99,
+      "node_name": "R02_desk_plant",
+      "mesh_nodes": 29
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-00000000000f",
+      "asset_id": "foreground_surface",
+      "category": "decor",
+      "editable": true,
+      "node_index": 103,
+      "node_name": "R02_foreground_surface",
+      "mesh_nodes": 3
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-00000000000c",
+      "asset_id": "laptop_01",
+      "category": "decor",
+      "editable": true,
+      "node_index": 115,
+      "node_name": "R02_laptop_01",
+      "mesh_nodes": 11
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-00000000000b",
+      "asset_id": "plant_foreground",
+      "category": "decor",
+      "editable": true,
+      "node_index": 155,
+      "node_name": "R02_plant_foreground",
+      "mesh_nodes": 39
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-000000000003",
+      "asset_id": "room_back_wall",
+      "category": "room_shell",
+      "editable": true,
+      "node_index": 161,
+      "node_name": "room_back_wall",
+      "mesh_nodes": 5
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-000000000005",
+      "asset_id": "room_ceiling",
+      "category": "room_shell",
+      "editable": true,
+      "node_index": 163,
+      "node_name": "room_ceiling",
+      "mesh_nodes": 1
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-000000000001",
+      "asset_id": "room_floor",
+      "category": "room_shell",
+      "editable": true,
+      "node_index": 685,
+      "node_name": "room_floor",
+      "mesh_nodes": 521
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-000000000002",
+      "asset_id": "room_left_wall",
+      "category": "room_shell",
+      "editable": true,
+      "node_index": 688,
+      "node_name": "room_left_wall",
+      "mesh_nodes": 2
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-000000000004",
+      "asset_id": "room_right_wall",
+      "category": "room_shell",
+      "editable": true,
+      "node_index": 691,
+      "node_name": "room_right_wall",
+      "mesh_nodes": 2
+    },
+    {
+      "object_id": "30000000-0000-4000-8000-000000000006",
+      "asset_id": "window_back",
+      "category": "window",
+      "editable": true,
+      "node_index": 699,
+      "node_name": "window_back",
+      "mesh_nodes": 7
+    }
+  ]
+}

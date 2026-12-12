@@ -1,0 +1,23 @@
+{
+  "scope": "internal_poc_placeholder_not_backend_asset_records",
+  "scene_id": "557e3545-d1c1-5474-b436-5d4e5d5f3d54",
+  "room_asset_id": "920f01e7-0f2b-5634-ac64-da5611824466",
+  "asset_uuid_by_asset_id": {
+    "room_floor": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "room_left_wall": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "room_back_wall": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "room_right_wall": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "room_ceiling": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "window_back": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "curtain_back": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "bed_01": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "desk_01": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "chair_01": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "plant_foreground": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "laptop_01": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "desk_art": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "desk_plant": "920f01e7-0f2b-5634-ac64-da5611824466",
+    "foreground_surface": "920f01e7-0f2b-5634-ac64-da5611824466"
+  },
+  "notes": "All editable roots are nodes in one canonical room.glb; the repeated UUID is one local file reference, not duplicate object identity. Replace with a scoped validated backend Asset UUID before API publication."
+}
