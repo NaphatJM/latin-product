@@ -12,3 +12,26 @@ body{line-height:1.6}.brand{font-family:var(--font-wordmark);font-weight:400;let
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}
 
 @media(max-width:800px){.account>a{display:block;font-size:10px;line-height:1.4;text-align:center}.account{overflow-wrap:anywhere}.side-bottom{min-width:0}}
+.editor { margin-top:24px; border-top:1px solid #ddd6c9; padding-top:20px; }
+.editor-heading { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.editor-layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(200px,1fr); gap:20px; }
+.editor-canvas { height:440px; background:#e6e2d9; border-radius:14px; overflow:hidden; }
+.editor label { display:grid; gap:6px; margin:10px 0; font-size:.9rem; }
+.editor input,.editor select { width:100%; padding:9px; border:1px solid #c9c1b4; border-radius:8px; background:white; }
+.editor button:not(.primary) { padding:8px 12px; border:1px solid #c9c1b4; border-radius:8px; background:white; cursor:pointer; }
+.editor-controls { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; align-items:end; }
+.editor-catalog { padding:16px; border-radius:14px; background:#f7f5f0; max-height:500px; overflow:auto; }
+.editor-catalog article { display:grid; gap:7px; padding:14px 0; border-bottom:1px solid #ded8ce; }
+.editor-catalog small { color:#68645d; }
+@media(max-width:800px){.editor-layout{grid-template-columns:1fr}.editor-canvas{height:320px}}
+.editor-heading { flex-wrap:wrap; align-items:flex-start; }
+.editor-heading h3 { font-family:var(--font-display); font-size:1.5rem; margin:4px 0; }
+.editor-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.editor-viewport { position:relative; border:1px solid var(--color-border); border-radius:14px; overflow:hidden; background:#e9ded0; }
+.editor-canvas { border-radius:0; }
+.editor-toolbar { position:absolute; top:12px; left:12px; right:12px; z-index:1; display:flex; gap:5px; flex-wrap:wrap; }
+.editor .editor-toolbar button { background:rgba(255,250,243,.96); color:var(--color-text); font-size:.8rem; padding:7px 10px; }
+.editor .editor-toolbar button.chosen { background:var(--color-primary); color:white; border-color:var(--color-primary); }
+.editor-hint { position:absolute; bottom:12px; left:12px; padding:6px 10px; border-radius:7px; background:rgba(255,250,243,.94); color:var(--color-text-muted); font-size:.75rem; pointer-events:none; }
+.editor-catalog { background:var(--color-background); border:1px solid var(--color-border); }
+.editor-catalog h3 { margin:4px 0 12px; }

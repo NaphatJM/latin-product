@@ -77,7 +77,7 @@ def start(request: HttpRequest) -> HttpResponse:
 
 @require_GET
 def callback(request: HttpRequest) -> HttpResponse:
-    failure = '/signin/?error=authentication_failed'
+    failure = settings.LOGIN_FAILURE_URL
     try:
         if check_limit('callback-ip', request.META.get('REMOTE_ADDR', ''), 120):
             return redirect(failure)
@@ -134,7 +134,7 @@ def callback(request: HttpRequest) -> HttpResponse:
             logger.warning('Google sign-in rejected: inactive account')
             return redirect(failure)
         login(request, identity.user)
-        return redirect('/')
+        return redirect(settings.LOGIN_SUCCESS_URL)
     except RateLimitUnavailableError:
         return HttpResponse(status=503)
     except requests.RequestException:

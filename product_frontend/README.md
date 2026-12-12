@@ -1,12 +1,14 @@
 ﻿# Room Planner frontend
 
-Next.js App Router with TypeScript. The current browser slice connects project creation and catalog browsing to the backend and includes the standalone Room Studio experiment. Scene v1 editing is not implemented yet.
+Next.js App Router with TypeScript. The browser slice connects project creation, catalog browsing and an integrated 3D editor to the backend.
 
 ## Local development
 
 1. Start the backend stack from the repository root: `docker compose up --build -d`.
 2. In this directory run `npm ci`, then `npm run dev`. Open http://localhost:3000.
 3. To use a different local backend, copy `.env.example` to `.env.local` and set `BACKEND_ORIGIN`. This server-side setting must point to a trusted backend. `/api/*` is rewritten to it so browser requests use the frontend origin.
+
+The default Google callback and success route use `localhost`. In development, sign-in started at `127.0.0.1:3000` first redirects to `localhost:3000`, so the host-only login session is sent to the callback. This redirect is only for the local development server; a different environment must configure matching browser, callback and success hosts.
 
 Run `npm run lint`, `npm run typecheck`, and `npm run build` for scaffold checks. Use a supported Node.js LTS version.
 
@@ -18,7 +20,11 @@ The new npm lockfile pins the complete frontend dependency tree for reproducible
 
 ## Current browser slice
 
-The home screen reads the active session, lists projects and curated products, creates a rectangular manual room, and opens saved project metadata through the same-origin API. It does not yet edit or save Scene v1 objects. Room Studio is included under `public/room-studio/` from the supplied standalone prototype and is available from the signed-in UI as a separate local experiment. Its model and `room-studio-layout-v1` files are not backend scenes; exporting a local layout does not save a project. The prototype's original WebGL and software-renderer limitations remain applicable. Integrated scene rendering, asset authorization, editing, undo/redo, conflict handling and browser acceptance remain open under TASK-02 and TASK-07.
+The home screen reads the active session, lists projects and curated products, creates a rectangular manual room, and opens a Scene v1 editor through the same-origin API. The original standalone source remains in `public/room-studio/` as a reference, while the integrated editor uses Scene v1. Full browser acceptance remains open under TASK-02 and TASK-07.
 
 
-The frontend uses preset A as its initial implementation in `src/app/tokens.css`; this is a working baseline, not a decision to remove the other explored options. Anuphan, Playpen Sans Thai, Caprasimo, Figtree and Recursive are installed via Fontsource (OFL-1.1), bundled in the browser build, and pinned in `package-lock.json`. They provide Thai body, display, wordmark, Latin and numeric type respectively. The standalone Room Studio iframe retains its own prototype styling. The app does not yet implement the other theme presets or a theme picker.
+The frontend uses preset A as its initial implementation in `src/app/tokens.css`; this is a working baseline, not a decision to remove the other explored options. Anuphan, Playpen Sans Thai, Caprasimo, Figtree and Recursive are installed via Fontsource (OFL-1.1), bundled in the browser build, and pinned in `package-lock.json`. They provide Thai body, display, wordmark, Latin and numeric type respectively. The app does not yet implement the other theme presets or a theme picker.
+
+## Integrated scene editor
+
+Open a project to use the themed editor with approved GLB assets, orbit and preset views, object selection, placement, numeric transforms, session undo/redo and revision saves. The interaction design builds on the separately developed Room Studio source while keeping Scene v1 as the project format. Catalog models are locally approved size proxies. Asset load failures are reported and signed URLs are renewed while the editor is open. The editor retains a draft on conflicts and offers explicit reload or reapply. Unsaved navigation prompts before discarding changes. Manual room geometry renders Scene v1 openings, and catalog items can be dragged into the room. Full browser conformance, other original simulator controls, model fixture review and comprehensive browser acceptance remain open under TASK-02 and TASK-07.

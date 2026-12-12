@@ -17,6 +17,9 @@ x-app: &app
     DJANGO_SETTINGS_MODULE: product_backend.settings.settings
     DJANGO_READ_DOT_ENV_FILE: 'False'
     DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+    DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    DJANGO_LOGIN_SUCCESS_URL: ${DJANGO_LOGIN_SUCCESS_URL:-http://localhost:3000/}
+    DJANGO_LOGIN_FAILURE_URL: ${DJANGO_LOGIN_FAILURE_URL:-http://localhost:3000/signin/?error=authentication_failed}
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-only-change-me}
     DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,web}
     DJANGO_DATABASE_URL: ${DJANGO_DATABASE_URL:-postgres://product_backend:product_backend@db:5432/product_backend}
@@ -38,7 +41,7 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-task04-local}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-task04-local-development}
-      MINIO_API_CORS_ALLOW_ORIGIN: ${MINIO_CORS_ORIGINS:-http://localhost:8000}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${MINIO_CORS_ORIGINS:-http://localhost:8000,http://localhost:3000,http://127.0.0.1:3000}
     ports:
       - '127.0.0.1:9000:9000'
       - '127.0.0.1:9001:9001'

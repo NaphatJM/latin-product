@@ -25,6 +25,9 @@ AUTH_USER_MODEL = 'users.User'
 GOOGLE_CLIENT_ID = configs.str('GOOGLE_CLIENT_ID', default='')
 GOOGLE_CLIENT_SECRET = configs.str('GOOGLE_CLIENT_SECRET', default='')
 GOOGLE_REDIRECT_URI = configs.str('GOOGLE_REDIRECT_URI', default='')
+CSRF_TRUSTED_ORIGINS = configs.list('CSRF_TRUSTED_ORIGINS', default=[])
+LOGIN_SUCCESS_URL = configs.str('LOGIN_SUCCESS_URL', default='/')
+LOGIN_FAILURE_URL = configs.str('LOGIN_FAILURE_URL', default='/signin/?error=authentication_failed')
 
 # django-extensions is a dev dependency; production images install without it.
 import_app('django_extensions', INSTALLED_APPS)
