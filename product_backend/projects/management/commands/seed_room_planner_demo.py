@@ -32,17 +32,20 @@ TABLES = (
 
 
 class Command(BaseCommand):
-    help = 'Seed the local room planner with two catalog candidates and two team templates.'
+    help = 'Seed the room planner with two catalog products and optionally two team templates.'
 
     def add_arguments(self, parser):
-        parser.add_argument('--owner', required=True, help='Username of an active staff account that will own the new template projects.')
+        mode = parser.add_mutually_exclusive_group(required=True)
+        mode.add_argument('--owner', help='Username of an active staff account that will own the new template projects.')
+        mode.add_argument('--catalog-only', action='store_true', help='Seed the products without creating template projects.')
 
     @transaction.atomic
     def handle(self, *args, **options):
-        try:
-            owner = get_user_model().objects.select_for_update().get(username=options['owner'], is_staff=True, is_active=True)
-        except get_user_model().DoesNotExist as exc:
-            raise CommandError('Choose an active staff account.') from exc
+        if not options['catalog_only']:
+            try:
+                owner = get_user_model().objects.select_for_update().get(username=options['owner'], is_staff=True, is_active=True)
+            except get_user_model().DoesNotExist as exc:
+                raise CommandError('Choose an active staff account.') from exc
 
         for index, (name, footprint, height, price, seller, url, contact, mesh) in enumerate(TABLES, 1):
             variant, created = ProductVariant.objects.get_or_create(
@@ -70,6 +73,10 @@ class Command(BaseCommand):
                     provenance='Starter Catalog v1 generic size proxy. No seller media or geometry is included.',
                     stdout=self.stdout,
                 )
+
+        if options['catalog_only']:
+            self.stdout.write('Starter catalog is available.')
+            return
 
         rooms = (
             ('Rectangle starter', {'shape': 'rectangle', 'width': 4, 'length': 5, 'height': 3}),

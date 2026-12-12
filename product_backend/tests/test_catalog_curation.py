@@ -100,3 +100,16 @@ def test_local_demo_seed_loads_embedded_models_and_can_repeat(monkeypatch):
     assert adapter.freeze.call_count == 2
     assert ProductVariant.objects.filter(approved_model__isnull=False).count() == 2
     assert Template.objects.filter(revision__scene__project__owner__username='demo-team').count() == 2
+
+
+@pytest.mark.django_db
+def test_catalog_only_seed_creates_no_template_projects(monkeypatch):
+    adapter = Mock()
+    monkeypatch.setattr('projects.management.commands.approve_catalog_model.storage', lambda: adapter)
+
+    for _ in range(2):
+        call_command('seed_room_planner_demo', '--catalog-only', stdout=StringIO())
+
+    assert adapter.freeze.call_count == 2
+    assert ProductVariant.objects.filter(approved_model__isnull=False).count() == 2
+    assert not Template.objects.exists()

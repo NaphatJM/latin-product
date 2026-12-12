@@ -55,6 +55,8 @@ For a team demo with its own URL, set `DJANGO_DEBUG=False` and configure `DJANGO
 
 To seed the two local starter products and the two room templates, run `docker compose exec web python manage.py seed_room_planner_demo --owner <staff-username>` with an existing active Django staff account. The models are original size proxies. Product dimensions and seller details are recorded in the [frontend handoff](docs/BACKEND-HANDOFF.md). Mock Photo uses the bundled synthetic reference image at `/api/v1/mock-photo/reference/`. Set `DJANGO_MOCK_PHOTO_ENABLED=False` in `.env` to pause new submissions.
 
+The Cloud Run image seeds the same two starter products after startup using `seed_room_planner_demo --catalog-only`. The saved-project editor uses this Django catalog. The Furniture MVP uses its bundled catalog.
+
 ## Repository entry points
 
 | Path | Purpose |

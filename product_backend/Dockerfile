@@ -78,8 +78,10 @@ COPY --chmod=755 container/start.sh /usr/local/bin/room-planner-start
 COPY --chmod=755 container/bootstrap.sh /usr/local/bin/room-planner-bootstrap
 COPY --chmod=755 container/health.sh /usr/local/bin/room-planner-health
 COPY container/supervisord.conf /etc/room-planner-supervisord.conf
+ARG NEXT_PUBLIC_FURNITURE_DEMO=true
 ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 BACKEND_ORIGIN=http://127.0.0.1:8000 \
+    ROOM_PLANNER_SEED_DEMO_CATALOG=$NEXT_PUBLIC_FURNITURE_DEMO \
     DJANGO_SETTINGS_MODULE=product_backend.settings.settings DJANGO_READ_DOT_ENV_FILE=False
 WORKDIR /app
 EXPOSE 3000 8000
