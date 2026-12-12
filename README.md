@@ -2,7 +2,7 @@
 
 Plan a room in 3D with real products curated from online retailers and local shops. Start with an empty room drawn to entered dimensions or open a labeled mock room shell from an approved photo fixture. Arrange products in a private project, start from a template, and share an image or a link with a product list that others can use to find the items or copy the design.
 
-The current scope is a proof of concept with Sign in with Google and authorized fixtures. The Django backend under `product_backend/` provides the room, scene revision, Mock Photo, catalog, template, share and simulated checkout APIs. Guests can read a published design. Editing and checkout require sign-in. The product browser app is a separate phase.
+The current scope is a proof of concept with Sign in with Google and authorized fixtures. The Django backend under `product_backend/` provides the room, scene revision, Mock Photo, catalog, template, share and simulated checkout APIs. Guests can read a published design. Editing and checkout require sign-in. The browser app scaffold is under `product_frontend/`; editor and browser integration work remain open.
 
 ## Technology and setup
 
@@ -14,7 +14,7 @@ The current scope is a proof of concept with Sign in with Google and authorized 
 | Reconstruction | Proposed isolated Python/CUDA runtime, pinned 3D-RE-GEN integration and provider adapters |
 | Artifacts | Proposed private S3-compatible object storage |
 
-For scaffold prerequisites, installation, migration and development commands, see [backend README](product_backend/README.md). The backend declares environment settings in [.env.example](product_backend/.env.example). Browser, AI and storage bootstrap commands will be established in their implementation tasks. Provider credentials belong in runtime secret configuration.
+For scaffold prerequisites, installation, migration and development commands, see [backend README](product_backend/README.md). The backend declares environment settings in [.env.example](product_backend/.env.example). For browser setup and checks, see the [frontend README](product_frontend/README.md). AI and storage bootstrap commands will be established in their implementation tasks. Provider credentials belong in runtime secret configuration.
 
 ## Local Docker Compose
 
@@ -40,3 +40,4 @@ To seed the two local starter products and the two room templates, run `docker c
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Technical sequence and release gates |
 | [plans/](plans/) | Roadmap, tasks and verification |
 | [product_backend/](product_backend/) | Existing backend scaffold |
+| [product_frontend/](product_frontend/) | Next.js browser scaffold |
