@@ -36,7 +36,7 @@ docker build --target backend -t room-planner-backend ./product_backend
 docker build --build-arg BACKEND_ORIGIN=http://web:8000 -t room-planner-frontend ./product_frontend
 ```
 
-The independent frontend build omits the demo by default. The local Compose build opts in with `NEXT_PUBLIC_FURNITURE_DEMO=true`.
+The local Compose build and the Cloud Run image include the Furniture MVP at `/design-room/` with bundled assets under `/furniture-mvp/`. The independent frontend build and standalone bundle Compose profile omit the demo. `NEXT_PUBLIC_FURNITURE_DEMO` is a build argument.
 
 For backend-only development or the backend suite, use [compose.backend.yml](compose.backend.yml). Use a separate project name for test volumes.
 

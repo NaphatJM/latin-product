@@ -53,6 +53,10 @@ COPY --from=frontend src ./src
 COPY --from=frontend demos ./demos
 COPY --from=frontend public ./public
 ENV BACKEND_ORIGIN=http://127.0.0.1:8000 NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_FURNITURE_DEMO=true
+RUN if [ "$NEXT_PUBLIC_FURNITURE_DEMO" = "true" ]; then \
+      cp -R demos/furniture-mvp public/ && rm public/furniture-mvp/README.md public/furniture-mvp/threejs/README.md public/furniture-mvp/START_LOCALHOST.bat; \
+    fi
 RUN npm run build
 
 
