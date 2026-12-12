@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BrandLogo } from "../_components/brand-logo";
 import styles from "../hongchan.module.css";
 
 export const metadata: Metadata = { title: "เข้าสู่ระบบ | Hongchan" };
@@ -13,7 +13,7 @@ export default async function SignIn({ searchParams }: {
     <div className={styles.site}>
       <header className={styles.siteHeader}>
         <div className={styles.headerInner}>
-          <Link className={styles.wordmark} href="/"><span aria-hidden="true">h</span>hongchan</Link>
+          <BrandLogo />
         </div>
       </header>
       <main className={styles.signIn}>

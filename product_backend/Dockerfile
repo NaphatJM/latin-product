@@ -50,6 +50,7 @@ COPY --from=frontend package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY --from=frontend next.config.ts next-env.d.ts tsconfig.json ./
 COPY --from=frontend src ./src
+COPY --from=frontend demos ./demos
 COPY --from=frontend public ./public
 ENV BACKEND_ORIGIN=http://127.0.0.1:8000 NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
@@ -57,7 +58,6 @@ RUN npm run build
 
 FROM redis:8-bookworm AS redis-runtime
 FROM minio/minio:RELEASE.2025-07-23T15-54-02Z AS minio-runtime
-FROM minio/mc:latest AS minio-client
 
 
 FROM postgres:18-trixie AS all-in-one
@@ -72,7 +72,6 @@ COPY --from=frontend-build /usr/local/bin/node /usr/local/bin/node
 COPY --from=frontend-build --chown=appuser:appuser /frontend /frontend
 COPY --from=redis-runtime /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/local/bin/
 COPY --from=minio-runtime /usr/bin/minio /usr/local/bin/minio
-COPY --from=minio-client /usr/bin/mc /usr/local/bin/minio-client
 COPY --chmod=755 container/start.sh /usr/local/bin/room-planner-start
 COPY --chmod=755 container/bootstrap.sh /usr/local/bin/room-planner-bootstrap
 COPY --chmod=755 container/health.sh /usr/local/bin/room-planner-health

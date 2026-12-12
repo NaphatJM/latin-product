@@ -25,8 +25,17 @@
 }
 
 .wordmark {
-  font: 800 1.45rem/1 var(--font-latin);
-  letter-spacing: -0.065em;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding-block: 4px;
+}
+
+.wordmark img {
+  display: block;
+  width: auto;
+  height: 48px;
+  object-fit: contain;
 }
 
 .siteNav,
@@ -199,8 +208,6 @@
 }
 .headerInner { width: 100%; min-height: 72px; padding-inline: clamp(16px, 3vw, 32px); }
 .content { width: 100%; padding-inline: clamp(16px, 6vw, 80px); }
-.wordmark { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; letter-spacing: 0; }
-.wordmark span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: white; background: var(--hongchan-ink); }
 .action, .outline { border-radius: 999px; padding-inline: 20px; }
 .hero, .steps, .callToAction, .footer { padding-inline: clamp(16px, 6vw, 80px); }
 .hero { padding-block: clamp(36px, 5vw, 72px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
@@ -262,8 +269,6 @@
 .site h2 { font-size: 24px; line-height: 1.35; }
 .site h3 { font-size: 18px; }
 .site :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-.wordmark { font: 700 20px/1.5 var(--font-body); }
-.wordmark span { font-size: 18px; }
 .siteNav { font-size: 15px; gap: 8px; }
 .siteNav > a:not(.outline), .navLink { display: inline-flex; align-items: center; min-height: 44px; border-radius: 999px; padding-inline: 16px; }
 .siteNav > a:not(.outline):hover, .navLink:hover { background: var(--hongchan-soft); text-decoration: none; }

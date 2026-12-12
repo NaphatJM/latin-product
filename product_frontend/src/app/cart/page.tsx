@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest, ApiError } from "@/lib/api";
+import { BrandLogo } from "../_components/brand-logo";
 import styles from "../hongchan.module.css";
 
 type Price = { amount: string; currency: string };
@@ -76,7 +77,7 @@ export default function CartPage() {
   return (
     <div className={styles.site}>
       <header className={styles.siteHeader}><div className={styles.headerInner}>
-        <Link className={styles.wordmark} href="/"><span aria-hidden="true">h</span>hongchan</Link>
+        <BrandLogo />
         <Link className={styles.outline} href="/">โปรเจกต์ของฉัน</Link>
       </div></header>
       <main className={styles.content}>

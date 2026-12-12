@@ -4,6 +4,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { apiRequest, ApiError } from "@/lib/api";
 import { SharedRoom } from "../../_components/scene-editor";
+import { BrandLogo } from "../../_components/brand-logo";
 import styles from "../../hongchan.module.css";
 
 type Source = { seller: string; product_url: string | null; shop_contact: string | null };
@@ -43,7 +44,7 @@ export function SharedDesign({ token }: { token: string }) {
 
   return <div className={styles.site}>
     <header className={styles.siteHeader}><div className={styles.headerInner}>
-      <Link className={styles.wordmark} href="/"><span aria-hidden="true">h</span>hongchan</Link>
+      <BrandLogo />
       <span>ห้องที่แชร์ · ดูอย่างเดียว</span>
     </div></header>
     <main className={styles.content}>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "./brand-logo";
 import styles from "../hongchan.module.css";
 import { apiRequest, ApiError } from "@/lib/api";
 import { MockPhoto } from "./mock-photo";
@@ -93,15 +94,20 @@ export default function Home() {
         await apiRequest(`/projects/${project.id}/manual-scene/`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shape: "rectangle", width: Number(width), length: Number(length), height: Number(height) }) });
       } catch { setError("สร้างโปรเจกต์แล้ว แต่สร้างห้องไม่สำเร็จ โปรเจกต์ยังอยู่ในรายการ"); await refresh(); return; }
       setName(""); await refresh();
-      const updated = await apiRequest<Project>(`/projects/${project.id}/`);
-      await openProject(updated);
+      await openProject(project.id);
     } catch { setError("สร้างโปรเจกต์ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อและลองอีกครั้ง"); }
     finally { setBusy(false); }
   }
-  async function openProject(project: Project) {
+  async function openProject(projectId: string) {
     if (!confirmDiscard()) return;
     setError("");
-    try { const scene = project.current_scene_id ? await apiRequest<Scene>(`/scenes/${project.current_scene_id}/`) : null; setDirty(false); setOpenGeneration(value => value + 1); setSelected({ project, scene }); }
+    try {
+      const project = await apiRequest<Project>(`/projects/${projectId}/`);
+      const scene = project.current_scene_id ? await apiRequest<Scene>(`/scenes/${project.current_scene_id}/`) : null;
+      setDirty(false);
+      setOpenGeneration(value => value + 1);
+      setSelected({ project, scene });
+    }
     catch { setError("เปิดโปรเจกต์ไม่ได้ กรุณาลองอีกครั้ง"); }
   }
   async function createPhotoProject() {
@@ -114,7 +120,7 @@ export default function Home() {
         body: JSON.stringify({ name }),
       });
       setName("");
-      await openProject(project);
+      await openProject(project.id);
       await refresh();
     } catch {
       setError("สร้างโปรเจกต์ไม่สำเร็จ กรุณาลองอีกครั้ง");
@@ -151,7 +157,7 @@ export default function Home() {
     <div className={styles.site}>
       <header className={styles.siteHeader}>
         <div className={styles.headerInner}>
-          <Link className={styles.wordmark} href="/"><span aria-hidden="true">h</span>hongchan</Link>
+          <BrandLogo />
           <nav className={styles.siteNav} aria-label="เมนูหลัก">
             {user ? (
               <>
@@ -189,7 +195,7 @@ export default function Home() {
               </div>
               <div className={styles.projectGrid}>
                 {projects.map(project => (
-                  <button className={styles.projectCard} key={project.id} onClick={() => void openProject(project)}>
+                  <button className={styles.projectCard} key={project.id} onClick={() => void openProject(project.id)}>
                     <div className={styles.projectCover} aria-hidden="true">▱</div>
                     <div className={styles.projectInfo}>
                       <strong>{project.name}</strong>
@@ -213,8 +219,8 @@ export default function Home() {
                   </>
                 ) : (
                   <>
-                    <MockPhoto key={selected.project.id} projectId={selected.project.id} onReady={sceneId => {
-                      void openProject({ ...selected.project, current_scene_id: sceneId }).then(refresh)
+                    <MockPhoto key={selected.project.id} projectId={selected.project.id} onReady={() => {
+                      void openProject(selected.project.id).then(refresh)
                         .catch(() => setError("โหลดรายการโปรเจกต์ไม่ได้"));
                     }} />
                     <p>หรือระบุขนาดเพื่อสร้างห้องในโปรเจกต์นี้</p>
