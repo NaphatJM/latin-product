@@ -10,6 +10,8 @@ Google tokens are used for the sign-in exchange only. The browser uses an expiri
 
 ## API and acceptance
 
+The app session defaults to 30 days from sign-in. Deployments can set `DJANGO_SESSION_COOKIE_AGE` in seconds. Opening the home page or reading the current account does not renew the session.
+
 Follow the routes in [API](../docs/API.md) and the callback, cookie and CSRF rules in [Security](../docs/SECURITY.md). Guests can open published links. Copying, editing, cart and checkout require a valid app session and applicable ownership checks.
 
 Exercise first and repeat sign-in, provider denial, invalid and replayed callbacks, expired sessions, logout, deactivation and cross-account reads or URL issuance in T-01. Use controlled provider responses for automated tests and a configured Google OAuth client for demo acceptance. Public sign-in follows the existing release gate.

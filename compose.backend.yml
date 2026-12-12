@@ -18,6 +18,7 @@ x-app: &app
     DJANGO_SETTINGS_MODULE: product_backend.settings.settings
     DJANGO_READ_DOT_ENV_FILE: 'False'
     DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+    DJANGO_SESSION_COOKIE_AGE: ${DJANGO_SESSION_COOKIE_AGE:-2592000}
     DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
     DJANGO_LOGIN_SUCCESS_URL: ${DJANGO_LOGIN_SUCCESS_URL:-http://localhost:3000/}
     DJANGO_LOGIN_FAILURE_URL: ${DJANGO_LOGIN_FAILURE_URL:-http://localhost:3000/signin/?error=authentication_failed}

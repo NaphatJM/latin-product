@@ -7,6 +7,7 @@ from urllib.parse import parse_qs
 from urllib.parse import urlparse
 
 import pytest
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
 from django.db import close_old_connections
@@ -34,13 +35,21 @@ def test_google_login_replay_and_deactivation():
     with patch('users.views.requests.post') as exchange, patch('users.views.id_token.verify_oauth2_token', return_value=claims):
         exchange.return_value.json.return_value = {'id_token': 'token'}
         callback = '/api/v1/auth/google/callback/'
-        assert client.get(callback, {'state': params['state'][0], 'code': 'code'}).status_code == 302
-        assert client.get('/api/v1/auth/me/').status_code == 200
+        response = client.get(callback, {'state': params['state'][0], 'code': 'code'})
+        assert response.status_code == 302
+        cookie = response.cookies[settings.SESSION_COOKIE_NAME]
+        assert int(cookie['max-age']) == settings.SESSION_COOKIE_AGE
+        assert Session.objects.get(pk=cookie.value).expire_date > timezone.now() + timedelta(seconds=settings.SESSION_COOKIE_AGE - 30)
+        account = client.get('/api/v1/auth/me/')
+        assert account.status_code == 200
+        assert 'no-store' in account.headers['Cache-Control']
         assert 'error=' in client.get(callback, {'state': params['state'][0], 'code': 'code'}).url
         user = ExternalIdentity.objects.get().user
         user.is_active = False
         user.save()
-        assert client.get('/api/v1/auth/me/').status_code == 401
+        account = client.get('/api/v1/auth/me/')
+        assert account.status_code == 401
+        assert 'no-store' in account.headers['Cache-Control']
 
 
 @pytest.mark.django_db

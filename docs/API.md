@@ -18,6 +18,8 @@ The CSRF bootstrap includes a masked `X-CSRFToken` response header for unsafe re
 
 `User` has `id` (opaque string) and `username` (string). Unsigned, expired or inactive sessions return a generic 401 on protected routes. Callback failures redirect to a fixed sign-in error page with a safe error code.
 
+`GET /auth/me/` returns `Cache-Control: no-store` for both signed-in and unauthenticated requests.
+
 ## Projects and uploads
 
 | Method and path | Input | Success |

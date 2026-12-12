@@ -6,11 +6,11 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   async redirects() {
     // The local Google callback uses localhost and Django's session cookie is host-only.
-    // Start authentication on that same host before the backend creates the login state.
+    // Use that host before rendering any page so browser history stays on one origin.
     return process.env.NODE_ENV === "development" ? [{
-      source: "/api/v1/auth/google/start/",
+      source: "/:path*",
       has: [{ type: "host", value: "127\\.0\\.0\\.1" }],
-      destination: "http://localhost:3000/api/v1/auth/google/start/",
+      destination: "http://localhost:3000/:path*",
       permanent: false,
     }] : [];
   },

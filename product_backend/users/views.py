@@ -18,6 +18,7 @@ from django.http import HttpResponse
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 from django.views.decorators.http import require_POST
@@ -177,6 +178,7 @@ def sign_out(request: HttpRequest) -> HttpResponse:
     return HttpResponse(status=204)
 
 
+@never_cache
 @require_GET
 def me(request: HttpRequest) -> HttpResponse:
     if not request.user.is_authenticated or not request.user.is_active:

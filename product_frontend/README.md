@@ -10,7 +10,7 @@ The default Compose stack starts the separate frontend image. Sign in and open a
 2. In this directory, merge `assets/`, `models/` and the top-level JSON files from `demos/furniture-mvp/` into `public/furniture-mvp/`. The Compose build copies these assets automatically. Run `npm ci`, then `npm run dev` and open http://localhost:3000.
 3. To use a different local backend, copy `.env.example` to `.env.local` and set `BACKEND_ORIGIN`. This server-side setting must point to a trusted backend. `/api/*` is rewritten to it so browser requests use the frontend origin.
 
-The default Google callback and success route use `localhost`. In development, sign-in started at `127.0.0.1:3000` first redirects to `localhost:3000`, so the host-only login session is sent to the callback. This redirect is only for the local development server; a different environment must configure matching browser, callback and success hosts.
+The default Google callback and success route use `localhost`. In development, requests to `127.0.0.1:3000` redirect to `localhost:3000` before a page renders, so sign-in and browser history use the same host. This redirect is only for the local development server; a different environment must configure matching browser, callback and success hosts.
 
 Run `npm run lint`, `npm run typecheck`, and `npm run build` for scaffold checks. Use a supported Node.js LTS version.
 

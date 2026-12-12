@@ -22,6 +22,7 @@ INSTALLED_APPS += [
 ]
 
 AUTH_USER_MODEL = 'users.User'
+SESSION_COOKIE_AGE = configs.int('SESSION_COOKIE_AGE', default=30 * 24 * 60 * 60)
 GOOGLE_CLIENT_ID = configs.str('GOOGLE_CLIENT_ID', default='')
 GOOGLE_CLIENT_SECRET = configs.str('GOOGLE_CLIENT_SECRET', default='')
 GOOGLE_REDIRECT_URI = configs.str('GOOGLE_REDIRECT_URI', default='')
