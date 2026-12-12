@@ -24,6 +24,7 @@
     "@fontsource-variable/playpen-sans-thai": "^5.3.1",
     "@fontsource-variable/recursive": "^5.3.1",
     "@fontsource/caprasimo": "^5.3.1",
+    "@fontsource/ibm-plex-sans-thai": "5.3.1",
     "@react-three/fiber": "^9.8.2",
     "next": "^16.5.1",
     "react": "^19.3.1",
