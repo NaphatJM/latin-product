@@ -1,0 +1,6 @@
+
+# Project-scoped config. Trust this project in Codex before loading it.
+# Blender MCP is registered separately via codex mcp add (see README).
+[agents]
+max_concurrent_threads_per_session = 3
+

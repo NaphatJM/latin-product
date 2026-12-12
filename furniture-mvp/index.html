@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Room Furniture MVP</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <header><div><strong>Room Studio</strong><span class="muted">Furniture decoration MVP</span></div><div class="toolbar"><button id="saveBtn">Save</button><button id="exportBtn">Export JSON</button><label class="button">Import JSON<input id="importInput" type="file" accept="application/json" hidden></label></div></header>
+  <main>
+    <aside class="sidebar left"><div class="section-title">Furniture catalog</div><div id="filters" class="filters"></div><div id="catalog" class="catalog"></div></aside>
+    <section class="viewport-wrap"><div id="loading" class="loading">Loading room…</div><div id="viewport"></div><div class="view-buttons"><button data-view="perspective">Perspective</button><button data-view="top">Top view</button><button data-view="iso">Isometric</button></div></section>
+    <aside class="sidebar right"><div class="section-title">Selection</div><div id="emptyState" class="empty">Select a furniture item to edit it.</div><div id="details" hidden><h2 id="selectedName"></h2><p id="selectedCategory" class="muted"></p><label>Color</label><div id="colors" class="preset-row"></div><label>Size</label><div id="sizes" class="preset-row"></div><div class="fields"><label>X <input id="posX" type="number" step="0.1"></label><label>Y <input id="posY" type="number" step="0.1"></label><label>Z <input id="posZ" type="number" step="0.1"></label><label>Rotation <input id="rotY" type="number" step="5"></label></div><button id="removeBtn" class="danger">Remove selected</button></div><div class="scene-note">Room and furniture assets are local GLB files. No runtime network requests are used.</div></aside>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
