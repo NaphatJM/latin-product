@@ -1,0 +1,17 @@
+{
+  "scope": "QA-approved internal POC GLB and Web Manifest v1 validation",
+  "full_khronos_validation": "not_run_optional_for_poc",
+  "visual_qa": "pass_for_internal_poc_only: see qa.json",
+  "status": "pass",
+  "asset_count": 11,
+  "owned_mesh_nodes": 200,
+  "glb_scenes": ["Room01_Run"],
+  "scene_isolation": "pass: exactly one scene; no original Cube or MCP_Reconcile furniture roots",
+  "root_metadata": "pass: 11 unique object_id and asset_id values, all editable top-level roots with child geometry",
+  "manifest_v1": "pass: 11 object IDs and transforms match blueprint metadata and exported GLB root transforms",
+  "coordinate_conversion": "pass: Y-up positions equal (x, z, -y) from Blender blueprint exactly once; all scales positive",
+  "resources": "pass: no image resources or external URI references",
+  "failed_v1_preserved_at": "exports/failed-v1/",
+  "backend_publication": "blocked: asset_references.json uses an internal POC placeholder UUID for the canonical room GLB, not a scoped backend Asset record",
+  "production_ready": false
+}

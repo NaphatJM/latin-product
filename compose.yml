@@ -1,0 +1,23 @@
+﻿name: room-planner
+
+include:
+  - compose.backend.yml
+
+services:
+  frontend:
+    build:
+      context: ./product_frontend
+      args:
+        BACKEND_ORIGIN: http://web:8000
+        NEXT_PUBLIC_FURNITURE_DEMO: "true"
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_BIND:-${BIND_ADDRESS:-127.0.0.1}:3000}:3000"
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://localhost:3000/api/v1/auth/csrf/').then(r => process.exit(r.status === 204 ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped

@@ -1,4 +1,5 @@
 from product_backend.celery import app
+from projects.tasks import reconcile_media
 
 
 # Valid CELERY_-namespaced names that Celery also lists as pre-4.0 names, so it flags them regardless.
@@ -27,4 +28,15 @@ def test_eager_settings_reach_celery():
 
 
 def test_beat_schedule_reaches_celery():
-    assert sorted(app.conf.beat_schedule) == ['add-every-30-seconds', 'multiply-every-morning']
+    assert app.conf.beat_schedule == {
+        'reconcile-mock-photo': {'task': 'projects.tasks.reconcile_mock_photo', 'schedule': 10.0},
+        'reconcile-media': {'task': 'projects.tasks.reconcile_media', 'schedule': 3600.0},
+    }
+
+
+def test_reconciliation_uses_separate_queue_with_bounded_media_runtime():
+    router = app.amqp.router
+    assert router.route({}, 'projects.tasks.reconcile_media')['queue'].name == 'media_maintenance'
+    assert router.route({}, 'projects.tasks.reconcile_mock_photo')['queue'].name == 'job_control'
+    assert router.route({}, 'projects.tasks.run_mock_photo')['queue'].name == 'product_backend'
+    assert (reconcile_media.soft_time_limit, reconcile_media.time_limit) == (210, 240)

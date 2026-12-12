@@ -1,38 +1,15 @@
 # Authentication
 
-## Overview and business objective
+Google is the participant sign-in provider for the PoC. Use [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) over OAuth 2.0 with a server-side authorization code flow. This decision supersedes username/password registration and product-issued JWTs.
 
-Give PoC participants controlled access to editing and simulated shopping while guests can open published designs. The requirements are FR-001, NFR-001. See [SPEC.md](../SPEC.md).
+## Sign-in and account identity
 
-## Actors, permissions and preconditions
+The browser starts sign-in through Django. Django redirects to Google, exchanges the callback code server-side and validates the ID token before creating an app session. Request only the `openid` scope for the identity baseline. Use the canonical issuer and `sub` as the stable identity. On first successful sign-in, atomically create a local participant with an unusable password and an identity mapping. Returning sign-ins resolve the same `AUTH_USER_MODEL` record. Linking to existing accounts by email is prohibited.
 
-A provisioned active user signs in with an operator-issued account. Operator administration is restricted to designated staff. Private resources remain owner-scoped. Guest access is limited to the published view defined in [sharing](sharing.md). An operator has authorized a participant and provisioned a unique account.
+Google tokens are used for the sign-in exchange only. The browser uses an expiring, server-side Django session for product requests. Logout invalidates the local session. The Google account session is independent. Designated staff use controlled Django administration to deactivate accounts. Check the local active flag on every protected request and during Google sign-in.
 
-## Main workflow
+## API and acceptance
 
-The operator provisions the account and delivers credentials through the approved internal channel. The client obtains a CSRF cookie. The user signs in and the browser loads account identity. Signing out invalidates the session.
+Follow the routes in [API](../docs/API.md) and the callback, cookie and CSRF rules in [Security](../docs/SECURITY.md). Guests can open published links. Copying, editing, cart and checkout require a valid app session and applicable ownership checks.
 
-## Alternative workflows
-
-Operator deactivates an account through Django administration. The next protected request is denied. Credential recovery is operator-assisted during the PoC.
-
-## Inputs, outputs and validation
-
-Username and password are strings. Return public user ID and username. Operator record uses the existing User model. Validate credentials and CSRF, throttle attempts and redact secrets.
-
-## Business logic, errors and edge cases
-
-A generic error covers incorrect credentials and inactive users. An expired session prompts sign-in. Foreign IDs return the same response as missing IDs. Apply the relevant invariants in [BUSINESS-LOGIC.md](../docs/BUSINESS-LOGIC.md).
-
-## Data and API dependencies
-
-Use the entity definitions in [DATABASE.md](../docs/DATABASE.md) and the Auth and private resource rules section of [API.md](../docs/API.md).
-
-## Acceptance criteria
-
-Two users can sign in independently. User A cannot list, access or obtain a URL for B's resources. Sign-out and deactivation invalidate further application access. Guest access to published links requires no account. Copying, editing, cart and checkout require an active session. See T-01, T-13 and T-14 in [TEST-PLAN.md](../plans/TEST-PLAN.md).
-
-## Related specifications
-
-- [Projects and uploads](projects-and-uploads.md)
-- [Security](../docs/SECURITY.md)
+Exercise first and repeat sign-in, provider denial, invalid and replayed callbacks, expired sessions, logout, deactivation and cross-account reads or URL issuance in T-01. Use controlled provider responses for automated tests and a configured Google OAuth client for demo acceptance. Public sign-in follows the existing release gate.

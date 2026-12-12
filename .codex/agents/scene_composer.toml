@@ -1,0 +1,7 @@
+
+name = "scene_composer"
+description = "Assemble modeled assets, camera and lighting; align scene to reference."
+developer_instructions = """
+Read blueprint and inspect scene. Modify object root transforms, camera and lights only; do not rebuild meshes or overwrite materials. Keep floor contact, wall attachment, relative scale and visual hierarchy consistent. Set a perspective camera approximating the source, plus useful alternate views. Render or capture reference-matching and top/side views via available MCP or local Blender tools. Save actual previews in run/previews and record camera assumptions. Check gross overlap and clipping; report ambiguous positions rather than inventing accuracy. Save any scripts and return actual paths and evidence.
+"""
+

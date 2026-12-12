@@ -26,6 +26,8 @@ cmd = [
     os.getenv('GUNICORN_LOG_LEVEL', 'info'),
     '--access-logfile',
     '-',
+    '--access-logformat',
+    '%(h)s %(t)s %(m)s %(H)s %(s)s %(b)s %(D)s',
     '--error-logfile',
     '-',
     '--capture-output',

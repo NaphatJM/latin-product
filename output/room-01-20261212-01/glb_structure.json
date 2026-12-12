@@ -1,0 +1,107 @@
+{
+  "format_version": 1,
+  "model": "room.glb",
+  "coordinate_system": "gltf_y_up",
+  "scale_accuracy": "relative_only",
+  "objects": [
+    {
+      "object_id": "20000000-0000-4000-8000-000000000011",
+      "asset_id": "bed_01",
+      "category": "furniture",
+      "editable": true,
+      "node_index": 17,
+      "node_name": "Bed_01",
+      "mesh_nodes": 17
+    },
+    {
+      "object_id": "20000000-0000-4000-8000-000000000010",
+      "asset_id": "ceiling_lights",
+      "category": "fixture",
+      "editable": true,
+      "node_index": 22,
+      "node_name": "ceiling_lights",
+      "mesh_nodes": 4
+    },
+    {
+      "object_id": "20000000-0000-4000-8000-000000000003",
+      "asset_id": "room_back_wall",
+      "category": "room_shell",
+      "editable": true,
+      "node_index": 28,
+      "node_name": "room_back_wall",
+      "mesh_nodes": 5
+    },
+    {
+      "object_id": "20000000-0000-4000-8000-000000000005",
+      "asset_id": "room_ceiling",
+      "category": "room_shell",
+      "editable": true,
+      "node_index": 30,
+      "node_name": "room_ceiling",
+      "mesh_nodes": 1
+    },
+    {
+      "object_id": "20000000-0000-4000-8000-000000000001",
+      "asset_id": "room_floor",
+      "category": "room_shell",
+      "editable": true,
+      "node_index": 103,
+      "node_name": "room_floor",
+      "mesh_nodes": 72
+    },
+    {
+      "object_id": "20000000-0000-4000-8000-000000000002",
+      "asset_id": "room_left_wall",
+      "category": "room_shell",
+      "editable": true,
+      "node_index": 170,
+      "node_name": "room_left_wall",
+      "mesh_nodes": 66
+    },
+    {
+      "object_id": "20000000-0000-4000-8000-000000000004",
+      "asset_id": "room_right_wall",
+      "category": "room_shell",
+      "editable": true,
+      "node_index": 176,
+      "node_name": "room_right_wall",
+      "mesh_nodes": 5
+    },
+    {
+      "object_id": "20000000-0000-4000-8000-000000000008",
+      "asset_id": "shade_back",
+      "category": "window_covering",
+      "editable": true,
+      "node_index": 185,
+      "node_name": "shade_back",
+      "mesh_nodes": 8
+    },
+    {
+      "object_id": "20000000-0000-4000-8000-000000000009",
+      "asset_id": "shade_right",
+      "category": "window_covering",
+      "editable": true,
+      "node_index": 194,
+      "node_name": "shade_right",
+      "mesh_nodes": 8
+    },
+    {
+      "object_id": "20000000-0000-4000-8000-000000000006",
+      "asset_id": "window_back",
+      "category": "window",
+      "editable": true,
+      "node_index": 202,
+      "node_name": "window_back",
+      "mesh_nodes": 7
+    },
+    {
+      "object_id": "20000000-0000-4000-8000-000000000007",
+      "asset_id": "window_right",
+      "category": "window",
+      "editable": true,
+      "node_index": 210,
+      "node_name": "window_right",
+      "mesh_nodes": 7
+    }
+  ]
+}

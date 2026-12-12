@@ -6,7 +6,7 @@ Let users organize private room designs, create dimensioned rooms, and submit sa
 
 ## Actors, permissions and preconditions
 
-Only an active owner can list or read the project and finalize its uploads. An active session exists and upload limits are configured.
+Only an active owner can list or read the project and finalize its uploads. A valid app session is required and upload limits are configured.
 
 ## Main workflow
 

@@ -1,23 +1,58 @@
-# Implementation plan
+# Functional PoC implementation plan
 
-This plan defines future work. Start implementation only after authorization and the approvals relevant to the task. See [TASKS.md](plans/TASKS.md) for execution details and [TEST-PLAN.md](plans/TEST-PLAN.md) for verification.
+YWC will demonstrate a complete room-planning journey to the judging panel. Users can sign in with Google, create or open a room, arrange catalog products, save a revision, share or copy the design and complete a simulated checkout. The photo entry point uses an approved fixture and a labeled mock result. Enable public access only after the release checks below.
 
-| Milestone | Dependency and sequence | Exit evidence |
+This plan records the revised Product Owner direction and the proposed delivery sequence. Application implementation requires separate authorization. Task and test IDs refer to the existing [task list](plans/TASKS.md) and [test plan](plans/TEST-PLAN.md). The changes to those records are listed under Documentation alignment. Acceptance stays pending until evidence is recorded.
+
+## Scope
+
+| Type | Deliverable |
+| --- | --- |
+| Real implementation | Google OpenID Connect sign-in with first-login account creation and Django sessions, the existing Django user model and PostgreSQL. Private projects, rectangle and L-shaped manual rooms, basic doors and windows, revisioned editing, starter and link-shared user templates, living-room catalog with 50–100 records from online and local sellers, share image and link, private copy, revocation, durable jobs and multi-seller cart. |
+| Mock implementation | Approved photo fixture with a prepared rectangular empty-shell result and approximate scale, delivered through the real queue and worker. Simulated prices and checkout confirmation with a persisted snapshot. Label both simulations in the UI and in acceptance evidence. |
+| External dependency | The AI team owns model, provider, GPU and benchmark evidence. Marketing owns the business model and pitch deck. Catalog and fixture use require documented rights. |
+| Deferred | Similar Product Search, GLB download, Public Gallery, real-user and real-store pilots, live payment, stock, orders, shipping, refunds and revenue attribution. Real photo processing requires separate approval and stays disabled for the public PoC. Paid inference remains disabled. |
+
+## Milestones and dependencies
+
+| Gate | Work and prerequisites | Exit evidence |
 | --- | --- | --- |
-| M1 Feasibility | TASK-01 and TASK-02 can proceed independently. TASK-03 defines demo access and policy. | Representative fixtures, proposed geometry contract, hardware/provider evidence and browser budget. |
-| M2 Manual planner | TASK-04 provides projects, manual room creation and uploads. TASK-11 seeds the product catalog. TASK-07 connects editing and saves. | Create and reopen rectangle and L-shaped designs, place real products and preserve dimensions. |
-| M3 Photo reconstruction | TASK-05 and TASK-06 connect the authorized worker to projects and the editor. Can run in parallel with catalog and sharing work once contracts exist. | Demo photo produces an empty shell. Failure recovery, quotas and publication are exercised. |
-| M4 Templates, sharing and checkout | TASK-12 provides templates, image/link sharing and copy. TASK-13 connects the multi-shop cart and checkout simulation. | Guest sees a shared design and seller sources. Signed-in user copies the design and gets one demo confirmation. |
-| M5 Demo acceptance | TASK-09 verifies the end-to-end paths. TASK-10 applies to the selected demo deployment. | Demo evidence covers manual and photo starts, editing, sharing, privacy and simulated purchase. |
+| M1 Web readiness | TASK-02 defines Scene v1 and editor fixtures. TASK-03 can proceed independently with Google sign-in and ownership. TASK-01 runs independently under the AI team. | API and browser validate and load the same rectangle, L-shape and mock result fixtures. Record browser targets and basic scene limits. This gate unlocks editor work with fixtures. |
+| M2 Manual planner | TASK-04 delivers projects and manual initialization after Scene v1 and account ownership are ready. TASK-11 supplies a small licensed catalog seed for TASK-07, then completes the 50–100 records before demo acceptance. Verified uploads can proceed separately from manual creation. | Sign in with Google, create both room shapes with basic openings, place catalog items, save and reopen. Invalid geometry is rejected. A stale save preserves the local draft. |
+| M3 Mock Photo | TASK-05 builds the durable queue, worker, retry, quota, timeout and cancellation flow against the same Scene v1 contract. Requires scoped projects and an approved fixture for the public flow. | Submit an approved fixture, refresh while pending and open the labeled mock result in the editor. Duplicate delivery, worker restart and cancellation preserve one valid publication. Invalid output leaves the prior scene available. |
+| M4 Sharing and checkout | TASK-12 follows saved revisions and catalog placement. TASK-13 can start from auth and catalog, then connect its share entry point once TASK-12 is ready. | Guest opens the pinned share and product links. Signed-in user copies privately and completes one simulated multi-seller confirmation. Owner can revoke the link. |
+| M5 Public demo acceptance | TASK-09 verifies Manual and Mock Photo separately. TASK-10 verifies the selected deployment and recovery. Deployment preparation can start before TASK-09 finishes. | Both acceptance tracks pass automated checks and developer visual smoke tests. Record release approval, limits, restore and rollback evidence for the deployed build. |
+| Real AI acceptance | TASK-06 connects the Real Adapter after TASK-01 evidence, worker readiness, interface conformance and approvals for the fixture, processing and any egress. | An approved rectangular fixture produces a validated empty shell through the real pipeline. Report approximate scale, model/config revision and AI-team evidence separately. |
 
-## Infrastructure, data and interfaces
+## Minimum contracts
 
-Confirm OQ-005 topology before deployment. Set up the private database, broker, storage and a separate GPU worker in approved environments. Apply reviewed additive migrations and check production deployment settings. Validate network egress and secret injection. Build the API in domain order, publish OpenAPI after contract tests, and verify browser/worker conformance against a shared scene fixture. Exercise reconnection, data restoration and backing out a release before access to a hosted demo.
+- **Scene v1** includes schema version, scene ID, revision, metres, Y-up, source kind and scale status. Manual room geometry uses a floor footprint and height. Validate positive dimensions and a corner cutout within the main rectangle for an L-shaped room. Openings identify the wall, type, offset, width, height and sill or floor offset. GLB is derived geometry or an approved model asset. Objects carry stable IDs, variant and asset references, and finite transforms. Save uses a base revision and returns a conflict on stale writes. Keep actual lineage, source identifiers, model/config metadata and asset references only as needed and within the data policy.
+- **Fixtures** cover a rectangle and L-shaped room with basic openings, a reusable licensed model used by distinct catalog variants, a prepared rectangular photo result and an invalid result. Record fixture version, rights and expected output. Obtain fixture approval before exposing it in the public flow.
+- **Worker interface** accepts a job identity, authorized source reference and versioned configuration. It returns a scene candidate, derived asset references and available provenance, or a sanitized error with retry classification. Mock and Real use the same interface. Validate before atomically publishing the initial revision, updating the project pointer and recording success. PostgreSQL owns durable state. Broker redelivery, retry and worker loss must preserve that state. Validate real stage checkpoints and GPU telemetry in the Real AI track.
+- **Catalog and sharing** preserve recorded product dimensions and source links. Generic models may be reused with documented provenance and rights. Pin the shared revision and product snapshot, with current availability and latest verified links shown separately. Keep discontinued items in the design. Render share images from a standard camera. Copy allowed geometry and assets into an independent project, excluding the original photo by default. Revocation denies further share reads and URL issuance. Use short-lived asset URLs and document residual access until expiry and the limits for files already downloaded.
+- **Checkout** validates the reviewed cart version, price and availability on the server. Changes require another review and confirmation. Use an idempotency key and a database uniqueness constraint to guarantee one confirmation per attempt. In one transaction persist the immutable checkout snapshot, close the old cart as history and create a new active cart. A replay returns the original confirmation after cart rotation. The simulation collects no payment or shipping details and makes no commerce calls.
 
-## Definition of done
+## Release and data controls
 
-- Deliverables are mapped to approved requirement IDs and acceptance criteria.
-- Backend checks and affected unit, integration, API, end-to-end and security cases pass in representative environments.
-- A working scene remains available during failed retries and stale saves. A shared image, linked product list, independent copy and one simulated checkout confirmation are verified.
-- Logs and metrics cover recovery, usage and performance without exposing private data.
-- Demo-blocking decisions have owners and approval records. Measured acceptance evidence, operating procedures and updated documentation are available from the repository.
+- Develop locally with PostgreSQL, the broker and private artifact storage. Choose the hosted topology before deployment. The developer owns runtime configuration, HTTPS, secret injection, restricted storage and egress, and recovery of the database and corresponding artifacts. The public mock deployment requires no GPU.
+- Configure a Google OAuth web client and exact callback URI for each environment. Use Google OpenID Connect authorization code flow and server-side Django sessions with HTTPS cookies and CSRF protection. Enforce active-account and ownership checks and rate-limit sign-in. Require sign-in for private work, copy and checkout. Guest read is limited to the published share projection and authorized assets.
+- Expire raw photos seven days after job termination and staging/intermediates after 24 hours. Keep saved scenes and share images until user deletion or PoC end. Retain audit logs for 90 days and omit source images from logs. Keep source and intermediate references from extending retention. Check derived dependencies and ownership before removing assets. The Product Owner or delegate approves fixtures and data export.
+- Expire verified sources that never acquired a job 24 hours after verification under DEC-010. Enforce the logical source deadline before issuing any download URL, including during storage cleanup retries.
+- Before any future pilot with real room photos, approve consent, data policy and provider. On withdrawal, prevent new processing, stop outstanding work where possible, delete eligible data and request provider deletion where rights permit. Record unresolved limitations. Recheck disclosure and authorization before each outbound call.
+
+## Acceptance and remaining approvals
+
+| Track | Required checks |
+| --- | --- |
+| Manual Acceptance | T-01, T-07, T-09 and T-11 through T-14. Cover first and returning Google sign-in, session expiry and cross-account access, both room shapes, invalid openings, save/reopen and concurrent saves, catalog links, share/revoke/copy and checkout replay, races and changed price or availability. |
+| Mock Photo Flow Acceptance | Mock variants of T-03 through T-05 and T-09. Cover fixture-only access, job status, quota, retry, timeout, worker loss, duplicate delivery, cancellation, invalid result and atomic publication. Verify visible Mock and approximate-scale labels. |
+| Public deployment | T-10 with the selected web and mock-worker topology. Verify HTTPS, private artifact access, no real-photo or paid-provider route, cleanup, restore, rollback and configured abuse/resource limits. Run developer visual smoke on the target browser for the Manual and Mock journeys, including accessible status, errors and editor controls. |
+| Real AI Acceptance | Real variants of T-03, T-05 and T-06. The AI team provides authorized fixture, model/config provenance, output tolerance and benchmark evidence. Record build, fixture, environment, test outcome and approver for each track. |
+
+Before M1 exit, the Web Lead records Scene v1 and fixture conformance and seeks Product Owner approval for any unresolved room semantics. Before public release, the developer sets app session and signed URL expiry, browser/scene and payload limits, account/request rate limits, job quota/concurrency/timeout and recovery procedures. The Product Owner or delegate approves the public release and its fixture set. Before Real AI, the AI team confirms interface semantics, tolerance and compute/usage budgets. The Product Owner or delegate approves fixture use and any provider disclosure.
+
+## Documentation alignment
+
+- Update [SPEC.md](SPEC.md) and [ARCHITECTURE.md](ARCHITECTURE.md) before implementing affected features. DEC-001 and ADR-002 record Google sign-in and Django sessions. Clarify DEC-003 for manual and photo geometry. Extend DEC-002/004/005/006 with approved fixture processing, sharing, catalog and checkout rules. Reframe FR-004, NFR-003/005 and ADR-005 to separate web job guarantees from real-model evidence and remove GPU benchmarking from the public demo gate.
+- Track OQ-001 under Real AI, and keep pending values and evidence for OQ-002/003/004/005/006/008. Keep deployment under OQ-005 and public access under DEC-001. Record OQ-007/009 as deferred. Record the decisions already approved separately from tests, release approvals and work completion.
+- Sync [feature specs](specs/), [shared contracts](docs/), the [task list](plans/TASKS.md), [test plan](plans/TEST-PLAN.md) and [roadmap](plans/ROADMAP.md) to this sequence. Update [README.md](README.md) and [BUSINESS-OVERVIEW.md](BUSINESS-OVERVIEW.md) so demo claims and Marketing ownership match the delivery scope.

@@ -1,0 +1,15 @@
+{
+  "scope": "Room 02 internal proof-of-concept export and Web Manifest v1 handoff",
+  "status": "pass_structural_internal_poc",
+  "visual_qa": "fail_internal_poc: see qa.json; three authorized refinement rounds exhausted",
+  "production_ready": false,
+  "asset_count": 15,
+  "mesh_count": 685,
+  "glb": "room.glb (canonical); room_02.glb is a preserved copy",
+  "coordinate_system": "glTF Y-up; Blender exporter is the sole axis conversion authority",
+  "manifest": "scene.json generated from exported GLB transforms; 15 roots",
+  "external_uris": "none",
+  "full_khronos_validation": "not_run_optional_for_internal_poc",
+  "backend_publication": "blocked: asset_references.json uses an internal placeholder UUID, not a scoped backend Asset record",
+  "remaining_visual_limits": ["curtain lower edge remains regular/scalloped", "foreground plant remains angular/paper-like", "floor and bedding lack photographic texture"]
+}

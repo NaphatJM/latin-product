@@ -1,5 +1,3 @@
-from celery.schedules import crontab
-
 from utils.misc import import_app
 
 from .base import *  # noqa: F403
@@ -15,6 +13,7 @@ THIRD_PARTY_APPS = [
 ]
 LOCAL_APPS = [
     'users',
+    'projects',
 ]
 
 INSTALLED_APPS += [
@@ -23,6 +22,12 @@ INSTALLED_APPS += [
 ]
 
 AUTH_USER_MODEL = 'users.User'
+GOOGLE_CLIENT_ID = configs.str('GOOGLE_CLIENT_ID', default='')
+GOOGLE_CLIENT_SECRET = configs.str('GOOGLE_CLIENT_SECRET', default='')
+GOOGLE_REDIRECT_URI = configs.str('GOOGLE_REDIRECT_URI', default='')
+CSRF_TRUSTED_ORIGINS = configs.list('CSRF_TRUSTED_ORIGINS', default=[])
+LOGIN_SUCCESS_URL = configs.str('LOGIN_SUCCESS_URL', default='/')
+LOGIN_FAILURE_URL = configs.str('LOGIN_FAILURE_URL', default='/signin/?error=authentication_failed')
 
 # django-extensions is a dev dependency; production images install without it.
 import_app('django_extensions', INSTALLED_APPS)
@@ -41,6 +46,7 @@ if DEBUG:
 # Celery settings
 CELERY_BROKER_URL = configs.str('REDIS_URL', default='redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = configs.str('REDIS_URL', default='redis://localhost:6379/0')
+AUTH_RATE_LIMIT_REDIS_URL = configs.str('AUTH_RATE_LIMIT_REDIS_URL', default=CELERY_BROKER_URL)
 
 # Message settings
 CELERY_ACCEPT_CONTENT = ['json']
@@ -51,6 +57,7 @@ CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE  # noqa: F405
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60  # 30 minutes
+CELERY_TASK_SOFT_TIME_LIMIT = 25 * 60
 
 # Queue settings
 CELERY_TASK_DEFAULT_QUEUE = 'product_backend'
@@ -70,29 +77,36 @@ CELERY_BROKER_TRANSPORT_OPTIONS = {
 CELERY_TASK_ROUTES = {
     'your_app.tasks.*': {'queue': 'default'},
     'product_backend.tasks.high_priority': {'queue': 'high_priority'},
+    'projects.tasks.reconcile_mock_photo': {'queue': 'job_control'},
+    'projects.tasks.reconcile_media': {'queue': 'media_maintenance'},
 }
 
 CELERY_TASK_ANNOTATIONS = {
     'tasks.add': {'rate_limit': '10/s'},
-    '*': {
-        'rate_limit': '20/m',
-        'time_limit': 30 * 60,  # 30 minutes
-        'soft_time_limit': 25 * 60,  # 25 minutes
-    },
+    '*': {'rate_limit': '20/m'},
 }
 
 # Testing settings
+UPLOAD_STORAGE = (
+    configs.str('UPLOAD_BUCKET', default=''),
+    configs.str('UPLOAD_S3_ENDPOINT', default=''),
+    configs.str('UPLOAD_S3_PUBLIC_ENDPOINT', default=''),
+)
+UPLOAD_URL_SECONDS = configs.int('UPLOAD_URL_SECONDS', default=300)
+MOCK_PHOTO_ENABLED = configs.bool('MOCK_PHOTO_ENABLED', default=False)
+MAX_PROJECTS_PER_ACCOUNT = configs.int('MAX_PROJECTS_PER_ACCOUNT', default=100)
+MAX_SCENE_OBJECTS = configs.int('MAX_SCENE_OBJECTS', default=250)
+MAX_SCENE_REVISIONS = configs.int('MAX_SCENE_REVISIONS', default=500)
+MAX_SCENE_SAVES_PER_MINUTE = configs.int('MAX_SCENE_SAVES_PER_MINUTE', default=30)
+MAX_SHARES_PER_ACCOUNT = configs.int('MAX_SHARES_PER_ACCOUNT', default=500)
+MAX_SHARES_PER_MINUTE = configs.int('MAX_SHARES_PER_MINUTE', default=10)
+
 CELERY_TASK_ALWAYS_EAGER = configs.bool('CELERY_TASK_ALWAYS_EAGER', default=False)
 CELERY_TASK_EAGER_PROPAGATES = True
 
 
 # Beat settings
 CELERY_BEAT_SCHEDULE = {
-    # Example schedule
-    'add-every-30-seconds': {'task': 'product_backend.tasks.add', 'schedule': 30.0, 'args': (16, 16)},
-    'multiply-every-morning': {
-        'task': 'product_backend.tasks.multiply',
-        'schedule': crontab(hour=7, minute=30),
-        'args': (4, 4),
-    },
+    'reconcile-mock-photo': {'task': 'projects.tasks.reconcile_mock_photo', 'schedule': 10.0},
+    'reconcile-media': {'task': 'projects.tasks.reconcile_media', 'schedule': 3600.0},
 }

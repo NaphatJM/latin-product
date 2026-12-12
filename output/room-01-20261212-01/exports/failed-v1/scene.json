@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "scene_id": "f5d13b13-ea39-5406-be02-5cea810a2889",
+  "revision": 1,
+  "units": "meter",
+  "scale_calibrated": false,
+  "up_axis": "Y",
+  "room": {
+    "background_asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c"
+  },
+  "objects": [
+    {
+      "id": "20000000-0000-4000-8000-000000000011",
+      "name": "Bed_01",
+      "category": "furniture",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          2.7300000190734863,
+          0.0,
+          -2.819999933242798
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000010",
+      "name": "ceiling_lights",
+      "category": "fixture",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          2.0999999046325684,
+          2.619999885559082,
+          -2.4000000953674316
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000003",
+      "name": "room_back_wall",
+      "category": "room_shell",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          2.0999999046325684,
+          1.3250000476837158,
+          -4.800000190734863
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000005",
+      "name": "room_ceiling",
+      "category": "room_shell",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          2.0999999046325684,
+          2.6500000953674316,
+          -2.4000000953674316
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "name": "room_floor",
+      "category": "room_shell",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          2.0999999046325684,
+          0.0,
+          -2.4000000953674316
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "name": "room_left_wall",
+      "category": "room_shell",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          0.0,
+          1.3250000476837158,
+          -2.4000000953674316
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000004",
+      "name": "room_right_wall",
+      "category": "room_shell",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          4.199999809265137,
+          1.3250000476837158,
+          -2.4000000953674316
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000008",
+      "name": "shade_back",
+      "category": "window_covering",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          2.049999952316284,
+          2.119999885559082,
+          -4.710000038146973
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000009",
+      "name": "shade_right",
+      "category": "window_covering",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          4.099999904632568,
+          2.119999885559082,
+          -3.119999885559082
+        ],
+        "rotation": [
+          0.0,
+          1.5707963057214722,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000006",
+      "name": "window_back",
+      "category": "window",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          2.049999952316284,
+          1.4800000190734863,
+          -4.789999961853027
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000007",
+      "name": "window_right",
+      "category": "window",
+      "asset_id": "dfdda3da-073a-5df0-b226-2bc815bae28c",
+      "transform": {
+        "position": [
+          4.190000057220459,
+          1.4800000190734863,
+          -3.119999885559082
+        ],
+        "rotation": [
+          0.0,
+          1.5707963057214722,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
+  ]
+}

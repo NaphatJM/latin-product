@@ -1,0 +1,10 @@
+{
+  "run_id": "batch_20261212_01/room_02",
+  "reference_image": "blender/input/room_02.jpeg",
+  "status": "internal_poc_export_pending",
+  "current_phase": "web_export_engineer",
+  "completed_phases": ["input_and_mcp_preflight", "vision_analyst", "room_architect", "furniture_artist", "material_artist", "scene_composer"],
+  "agents": {"vision_analyst": "completed", "room_architect": "refinement_completed", "furniture_artist": "refinement_completed", "material_artist": "refinement_completed", "scene_composer": "completed", "quality_inspector": "failed_visual_review_internal_poc_allowed", "web_export_engineer": "in_progress"},
+  "visual_refinement_rounds_used": 2,
+  "notes": ["Room02_Batch architecture: 7 tagged roots and 557 meshes, including 520 chevron floor panels and a real rear window opening. Checkpoint saved.", "Furniture/decor: 8 additional roots and 144 meshes; scene totals 15 roots and 701 meshes before curtain refinement. Furniture checkpoint saved.", "33 glTF-compatible PBR materials tuned; all meshes materialed; materials checkpoint saved.", "Reference, isometric, and top cutaway previews rendered; two camera refinements used.", "Final refinement: curtains replaced with continuous drape meshes; plant replaced with 14 layered broad leaves; materials warmed and exposure reduced. Final scene has 15 roots and 685 meshes.", "Independent QA failed visual fidelity after 3 rounds; structure passes. Owner-authorized INTERNAL_POC export is allowed with production_ready=false."]
+}

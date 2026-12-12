@@ -1,0 +1,31 @@
+{
+  "status": "blocked_quality_gate",
+  "agent": "web_export_engineer",
+  "run_id": "room-01-20261212-01",
+  "qa_status": "fail",
+  "visual_refinement_rounds_used": 3,
+  "checks": {
+    "live_scene": "pass: Room01_Run inspected through native Blender MCP",
+    "root_identity": "pass: 11 top-level roots with 11 unique object_id UUIDs and asset_id values",
+    "hierarchy": "pass: 200 meshes, all owned by tagged roots, no nested roots",
+    "root_metadata": "pass: every root has object_id, asset_id, category and editable=true",
+    "materials": "pass: all meshes have material slots; no external image dependencies detected",
+    "reference_qa": "fail: striped wall framing and right-blind diagonal wedge remain major visual mismatches",
+    "final_artifacts": "not_generated: QA approval required before final export",
+    "khronos_validation": "not_tested: no final GLB to validate"
+  },
+  "contract_gaps": [
+    "The current validator writes a structural GLB inventory to scene.json, not the Web Manifest v1 defined in docs/API.md. A post-export GLB transform extractor and contracts.blueprint_to_manifest.build_manifest invocation are still needed for a deployable scene.json.",
+    "Blueprint/GLB asset_id values are lowercase slugs such as bed_01, while docs/API.md asset references and asset_urls are scoped UUIDs. The backend must assign and persist an asset UUID mapping before this run is published through the API; no API contract was changed.",
+    "docs/API.md requires room.background_asset_id as a scoped UUID. The run has a room.glb concept but no backend asset record or UUID yet."
+  ],
+  "preserved_artifacts": [
+    "blueprint.json",
+    "qa.json",
+    "run_status.json",
+    "scripts/",
+    "checkpoints/",
+    "previews/"
+  ],
+  "next_action": "Owner chooses either to accept the documented visual limitations for a clearly labeled internal POC export, or to authorize an additional targeted refinement round and repeat QA. Before web API publication, implement and test the approved asset UUID mapping and Manifest v1 generation from actual exported GLB transforms."
+}

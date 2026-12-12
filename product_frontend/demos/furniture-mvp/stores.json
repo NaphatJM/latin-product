@@ -1,0 +1,26 @@
+[
+  {
+    "id": "shopee_example",
+    "name": "Shopee",
+    "type": "shopee",
+    "verified": false,
+    "example": true,
+    "url": null
+  },
+  {
+    "id": "lazada_example",
+    "name": "Lazada",
+    "type": "lazada",
+    "verified": false,
+    "example": true,
+    "url": null
+  },
+  {
+    "id": "local_example",
+    "name": "Local store",
+    "type": "local",
+    "verified": false,
+    "example": true,
+    "url": null
+  }
+]

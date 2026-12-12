@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual room preview</title>
+<style>
+body{font:16px system-ui;background:#edf2ef;color:#172822;margin:2rem auto;padding:0 1rem;max-width:60rem}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem}
+section{background:white;padding:1.25rem;border-radius:1rem}label{display:block;margin:.65rem 0}input,select,button{font:inherit;padding:.4rem}
+canvas{width:100%;background:#f3f7f4}pre{overflow:auto;font-size:.8rem}button{margin-top:.5rem}
+</style>
+<h1>Manual room preview</h1>
+<p><a href="/signin/">Sign in</a></p>
+<main><section>
+<form id="room">
+<label>Project name <input name="name" required value="My room"></label>
+<label>Shape <select name="shape"><option value="rectangle">Rectangle</option><option value="l_shape">L-shape</option></select></label>
+<label>Width (m) <input name="width" type="number" min=".001" step="any" required value="6"></label>
+<label>Length (m) <input name="length" type="number" min=".001" step="any" required value="5"></label>
+<label>Height (m) <input name="height" type="number" min=".001" step="any" required value="2.8"></label>
+<div id="cutout" hidden>
+<label>Cutout width (m) <input name="cutout_width" type="number" min=".001" step="any" value="2"></label>
+<label>Cutout length (m) <input name="cutout_length" type="number" min=".001" step="any" value="2"></label>
+</div>
+<label><input type="checkbox" name="sample"> Add a door and window to wall 0</label>
+<button>Create room</button>
+</form>
+<label>Saved room <select id="saved"></select></label>
+<button id="load" type="button">Open saved room</button>
+<p role="status" id="status"></p>
+</section><section>
+<canvas width="520" height="420" aria-label="Room floor plan"></canvas>
+<details><summary>Scene manifest</summary><pre></pre></details>
+</section></main>
+<script type="module">
+const form = document.querySelector('#room');
+const status = document.querySelector('#status');
+const saved = document.querySelector('#saved');
+const shape = form.elements.namedItem('shape');
+shape.onchange = () => document.querySelector('#cutout').hidden = shape.value !== 'l_shape';
+async function api(path, data) {
+  let options;
+  if (data) {
+    const bootstrap = await fetch('/api/v1/auth/csrf/');
+    if (!bootstrap.ok) throw Error('Could not start a session.');
+    const token = bootstrap.headers.get('X-CSRFToken');
+    options = {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':token ?? ''}, body:JSON.stringify(data)};
+  }
+  const response = await fetch('/api/v1/' + path, options);
+  if (response.status === 401) throw Error('Sign in to access your rooms.');
+  if (!response.ok) throw Error((await response.json().catch(() => ({}))).detail ?? 'Request failed (' + response.status + ').');
+  return response.json();
+}
+function show(manifest) {
+  const {footprint, openings} = manifest.room;
+  if (manifest.schema_version !== 1 || manifest.room.source !== 'manual') throw Error('This preview supports manual Scene v1 rooms.');
+  const context = document.querySelector('canvas').getContext('2d');
+  const scale = Math.min(440 / Math.max(...footprint.map(p => p[0])), 340 / Math.max(...footprint.map(p => p[1])));
+  const point = ([x,z]) => [40 + x*scale, 40 + z*scale];
+  context.clearRect(0,0,520,420);
+  context.beginPath(); context.moveTo(...point(footprint[0]));
+  for (const vertex of footprint.slice(1)) context.lineTo(...point(vertex));
+  context.closePath(); context.fillStyle='#dbe8df'; context.fill();
+  context.strokeStyle='#253b31'; context.lineWidth=5; context.stroke();
+  for (const {wall,type,offset,width} of openings) {
+    const [x,z] = footprint[wall];
+    const [endX,endZ] = footprint[(wall+1)%footprint.length];
+    const length = Math.hypot(endX-x,endZ-z);
+    const at = distance => point([x+(endX-x)*distance/length,z+(endZ-z)*distance/length]);
+    context.beginPath(); context.moveTo(...at(offset)); context.lineTo(...at(offset+width));
+    context.strokeStyle = type === 'door' ? '#97622d' : '#237f9a'; context.lineWidth=7; context.stroke();
+  }
+  document.querySelector('pre').textContent=JSON.stringify(manifest,null,2);
+}
+async function refresh() {
+  const options = [];
+  let cursor;
+  do {
+    const page = await api('projects/' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''));
+    for (const project of page.items) if (project.current_scene_id) options.push(new Option(project.name,project.current_scene_id));
+    cursor = page.next_cursor;
+  } while (cursor);
+  saved.replaceChildren(...options);
+}
+async function run(operation) {
+  status.textContent='';
+  try { await operation(); } catch(error) { status.textContent=error.message; }
+}
+form.onsubmit = event => {
+  event.preventDefault();
+  run(async () => {
+    const fields = new FormData(form);
+    const payload = {shape:fields.get('shape')};
+    for (const key of ['width','length','height']) payload[key]=Number(fields.get(key));
+    if (payload.shape==='l_shape') for (const key of ['cutout_width','cutout_length']) payload[key]=Number(fields.get(key));
+    if (fields.has('sample')) {
+      if (payload.width < 3 || payload.height < 2.1) throw Error('The example openings need a width of 3 m and height of 2.1 m.');
+      payload.openings=[{wall:0,type:'door',offset:.25,width:.9,height:2.1,sill:0},{wall:0,type:'window',offset:1.5,width:1,height:1,sill:1}];
+    }
+    const project = await api('projects/', {name:fields.get('name')});
+    const manifest = await api('projects/'+project.id+'/manual-scene/',payload);
+    show(manifest); await refresh(); saved.value=manifest.scene_id;
+    status.textContent='Room created.';
+  });
+};
+document.querySelector('#load').onclick=()=>run(async()=>{
+  if (!saved.value) return;
+  show((await api('scenes/'+saved.value+'/')).manifest);
+  status.textContent='Saved room opened.';
+});
+run(refresh);
+</script>
+</html>

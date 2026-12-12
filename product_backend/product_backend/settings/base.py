@@ -121,6 +121,7 @@ AUTH_PASSWORD_VALIDATORS = [
 LOGGING: dict[str, Any] = {
     'version': 1,
     'disable_existing_loggers': True,
+    'filters': {'share_paths': {'()': 'utils.logging.RedactSharePaths'}},
     'formatters': {
         'standard': {'format': '[%(asctime)s] %(levelname)s [%(name)s:%(lineno)s] %(message)s', 'datefmt': '%d/%b/%Y %H:%M:%S'},
     },
@@ -129,9 +130,14 @@ LOGGING: dict[str, Any] = {
             'level': 'DEBUG',
             'class': 'logging.NullHandler',  # Older version use django.utils.log.NullHandler
         },
-        'console': {'level': 'DEBUG', 'class': 'logging.StreamHandler', 'formatter': 'standard'},
+        'console': {'level': 'DEBUG', 'class': 'logging.StreamHandler', 'formatter': 'standard', 'filters': ['share_paths']},
     },
     'loggers': {
+        'auth': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
         'django': {
             'handlers': ['console'],
             'level': 'WARN',

@@ -1,0 +1,89 @@
+{
+  "source": "room.glb",
+  "sha256": "5b98390bf5cb82d65e3db9950b35a84506bef4980af6610ddc3d053d9ba48844",
+  "size_bytes": 362868,
+  "scene_count": 1,
+  "mesh_nodes": 200,
+  "materials": 19,
+  "vertices_in_accessors": 8091,
+  "triangles": 7916,
+  "roots": [
+    {
+      "name": "Bed_01",
+      "object_id": "20000000-0000-4000-8000-000000000011",
+      "asset_id": "bed_01",
+      "category": "furniture",
+      "editable": true
+    },
+    {
+      "name": "ceiling_lights",
+      "object_id": "20000000-0000-4000-8000-000000000010",
+      "asset_id": "ceiling_lights",
+      "category": "fixture",
+      "editable": true
+    },
+    {
+      "name": "room_back_wall",
+      "object_id": "20000000-0000-4000-8000-000000000003",
+      "asset_id": "room_back_wall",
+      "category": "room_shell",
+      "editable": true
+    },
+    {
+      "name": "room_ceiling",
+      "object_id": "20000000-0000-4000-8000-000000000005",
+      "asset_id": "room_ceiling",
+      "category": "room_shell",
+      "editable": true
+    },
+    {
+      "name": "room_floor",
+      "object_id": "20000000-0000-4000-8000-000000000001",
+      "asset_id": "room_floor",
+      "category": "room_shell",
+      "editable": true
+    },
+    {
+      "name": "room_left_wall",
+      "object_id": "20000000-0000-4000-8000-000000000002",
+      "asset_id": "room_left_wall",
+      "category": "room_shell",
+      "editable": true
+    },
+    {
+      "name": "room_right_wall",
+      "object_id": "20000000-0000-4000-8000-000000000004",
+      "asset_id": "room_right_wall",
+      "category": "room_shell",
+      "editable": true
+    },
+    {
+      "name": "shade_back",
+      "object_id": "20000000-0000-4000-8000-000000000008",
+      "asset_id": "shade_back",
+      "category": "window_covering",
+      "editable": true
+    },
+    {
+      "name": "shade_right",
+      "object_id": "20000000-0000-4000-8000-000000000009",
+      "asset_id": "shade_right",
+      "category": "window_covering",
+      "editable": true
+    },
+    {
+      "name": "window_back",
+      "object_id": "20000000-0000-4000-8000-000000000006",
+      "asset_id": "window_back",
+      "category": "window",
+      "editable": true
+    },
+    {
+      "name": "window_right",
+      "object_id": "20000000-0000-4000-8000-000000000007",
+      "asset_id": "window_right",
+      "category": "window",
+      "editable": true
+    }
+  ]
+}

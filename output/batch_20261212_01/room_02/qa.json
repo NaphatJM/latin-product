@@ -1,0 +1,43 @@
+{
+  "status": "fail",
+  "scope": "final_visual_review_after_three_rounds",
+  "production_ready": false,
+  "reference_image": "blender/input/room_02.jpeg",
+  "reviewed_previews": [
+    "previews/reference_01.png",
+    "previews/reference_02.png",
+    "previews/reference_03.png",
+    "previews/isometric_02.png",
+    "previews/top_cutaway_02.png",
+    "previews/final_reference_03.png",
+    "previews/final_isometric_03.png",
+    "previews/final_top_cutaway_03.png",
+    "previews/final_curtain_closeup_03.png",
+    "previews/final_plant_closeup_03.png"
+  ],
+  "checks": [
+    {"name": "visible_inventory", "status": "pass", "evidence": "The single bed, rear window, desk, chair, large foreground plant, laptop, framed art, small desk plant, and partial right foreground surface are represented. No extra furniture was observed in the render."},
+    {"name": "editable_hierarchy_identity", "status": "pass", "evidence": "After refinement, read-only Blender MCP found 15 top-level roots with 15 unique valid object_id UUIDs and 15 unique local asset_id keys; 685 meshes are owned by tagged roots, with no nested roots or orphans."},
+    {"name": "mesh_material_health", "status": "pass", "evidence": "All 685 meshes have vertices, polygons, and material slots; no nonfinite vertex coordinates, hidden roots, or referenced external image files were found."},
+    {"name": "floor_and_support_contact", "status": "pass", "evidence": "World-space minimum z values: bed 0.0, desk 0.0, chair 0.004, foreground plant 0.0. Laptop, framed art and desk plant begin at or above the 0.78 desk surface."},
+    {"name": "layout_and_collisions", "status": "pass", "evidence": "Reference, isometric and top cutaway views show bed left, desk and chair right, large plant front-right, and plausible aisle clearance. Hidden mesh intersections were not physically simulated."},
+    {"name": "visual_similarity", "status": "fail", "evidence": "final_reference_03.png retains the inventory and brighter source-like composition, but the curtains have a regular high-amplitude peaked band rather than softly hanging voile; the foreground plant remains visibly angular and paper-like, and the floor/bedding lack the photographed material texture."},
+    {"name": "UV_texture_readiness", "status": "not_tested", "evidence": "625 meshes have no UV layer; current solid PBR materials use no external image textures. Image-texture readiness was not demonstrated."},
+    {"name": "occluded_geometry", "status": "blocked", "evidence": "The single photo does not reveal the bed underside, outside window, rear of desk or chair, and full foreground surface."}
+  ],
+  "issues": [
+    {"severity": "major", "asset_id": "curtain_back", "evidence": "The close-up shows more translucency and fewer rigid ribs, but a broad, regular row of triangular/scalloped peaks across the middle is unlike the source's irregular vertical folds and softly draped lower edges. The source curtains begin at the image top; the model still exposes a defined upper frame and a little ceiling.", "proposed_fix": "For a future fidelity pass, reshape the curtain panel silhouette with natural irregular folds and softer hem amplitude; retain the current opening and root identity."},
+    {"severity": "major", "asset_id": "plant_foreground", "evidence": "The refined plant is denser, but the close-up shows large flat polygonal leaves and a smooth faceted tan pot. The source has glossy curved dark-green leaves with visible organic contours and a woven basket.", "proposed_fix": "For a future fidelity pass, use more curved leaf meshes with varied normals and vein shading, and add a woven basket surface without changing the root ID."},
+    {"severity": "minor", "asset_id": "room_floor", "evidence": "Exposure and warmth improved, but the reference's fine herringbone grain reads as a broad low-contrast geometric pattern in the final render.", "proposed_fix": "Add texture or smaller-scale board variation in a later approved iteration."},
+    {"severity": "minor", "asset_id": "bed_01", "evidence": "The bed is recognizable and correctly placed, but its duvet remains tidier and less textured than the source's asymmetrically rumpled beige/gray checked linen.", "proposed_fix": "Increase asymmetric drape and fabric texture in a later approved iteration."},
+    {"severity": "minor", "asset_id": "desk_01", "evidence": "Laptop, frame and desk are present, but the source has more small items than the simplified render.", "proposed_fix": "Add observed generic accessories only in a later pass, without invented lettering or copyrighted imagery."}
+  ],
+  "observed_vs_inferred": {
+    "observed": "Bed, blonde slatted headboard, checked bedding, two curtain panels, rear daylight, white desk, cream chair, plants, laptop, frame, partial surface and herringbone floor are visible in the reference.",
+    "inferred": "Exact room dimensions, bed underside, window sash behind sheers, plant species, hidden desk joinery and foreground surface support are not visible."
+  },
+  "prior_review": {"status": "fail", "visual_refinement_rounds_used": 2, "mesh_count": 701, "major_issues": ["Rigid ribbed curtains with conspicuous zigzag band", "Sparse faceted foreground plant", "Cool washed-out floor and bedding"], "resolution": "Third round softened the curtains, densified the plant, and warmed/reduced exposure; all original previews remain preserved."},
+  "visual_refinement_rounds_used": 3,
+  "visual_refinement_rounds_remaining": 0,
+  "recommendation": "Visual QA remains FAIL after all three authorized refinement rounds. The structural scene and inventory support an explicitly labeled INTERNAL_POC export under the owner's instruction if independent GLB and Manifest validation pass. Do not claim production or photorealistic readiness; retain this report and prioritize curtain/plant fidelity in future work."
+}
