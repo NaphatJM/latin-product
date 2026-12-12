@@ -10,7 +10,7 @@ From the repository root:
 python -m http.server 8080 --bind 127.0.0.1 --directory product_frontend/demos/furniture-mvp
 ```
 
-Open http://127.0.0.1:8080/. On Windows you can also run `START_LOCALHOST.bat` from this directory. The default local Compose build serves the demo at http://localhost:3000/furniture-mvp/index.html and opens the React workspace at http://localhost:3000/design-room/ from the Hongchan home page.
+Open http://127.0.0.1:8080/. On Windows you can also run `START_LOCALHOST.bat` from this directory.
 
 Use `index.html` over HTTP to run with the bundled assets. The team's single-file `habitat-mvp.html` is also included. Serve it from the same directory for access to the room GLBs, or choose local GLBs through the page when opening it directly. The previous Three.js prototype is available at `threejs/index.html`. Each prototype keeps its own browser-local layout format.
 

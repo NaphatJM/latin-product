@@ -1,49 +1,22 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { mountHabitat } from "../../../demos/furniture-mvp/app.js";
 import "../../../demos/furniture-mvp/style.css";
 
-export default function HabitatEditor() {
+export default function HabitatEditor({ projectId, children }: { projectId: string; children: ReactNode }) {
   const editorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (editorRef.current) {
-      return mountHabitat(editorRef.current, { assetBase: "/furniture-mvp/" }).dispose;
+      return mountHabitat(editorRef.current, { assetBase: "/furniture-mvp/", storageScope: projectId }).dispose;
     }
-  }, []);
+  }, [projectId]);
 
   return (
     <div className="habitat-editor" lang="en" ref={editorRef} tabIndex={-1}>
-      <header className="header">
-        <div className="brand">
-          <div className="brand-icon">
-            <svg viewBox="0 0 32 32">
-              <path d="M5 14 16 5l11 9v13H5zM16 5v22M5 14l11 8 11-8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <div>
-            <strong>
-              habitat
-              <span>
-                .
-              </span>
-            </strong>
-            <small>
-              ROOM PLANNER
-            </small>
-          </div>
-        </div>
-        <div className="project">
-          <span className="live-dot">
-          </span>
-          <span id="activeTemplateHeader">
-            Simple room
-          </span>
-          <span className="muted">
-            · Local MVP
-          </span>
-        </div>
+      <div className="header">
+        {children}
         <div className="actions">
           <button id="openCart" className="cart-trigger" aria-label="Open shopping cart" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -69,7 +42,7 @@ export default function HabitatEditor() {
             Save layout
           </button>
         </div>
-      </header>
+      </div>
       <div className="workspace">
         <aside className="catalog panel">
           <nav className="library-tabs" aria-label="Library sections">
@@ -265,9 +238,6 @@ export default function HabitatEditor() {
         </aside>
       </div>
       <footer>
-        <span>
-          HABITAT / LOCAL PROTOTYPE
-        </span>
         <span id="message" role="status">
           Assets are served locally · No external requests
         </span>

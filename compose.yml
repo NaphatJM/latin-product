@@ -9,7 +9,6 @@ services:
       context: ./product_frontend
       args:
         BACKEND_ORIGIN: http://web:8000
-        NEXT_PUBLIC_FURNITURE_DEMO: "true"
     depends_on:
       web:
         condition: service_healthy

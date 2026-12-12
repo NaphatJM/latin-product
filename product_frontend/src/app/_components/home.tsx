@@ -7,7 +7,7 @@ import { BrandLogo } from "./brand-logo";
 import styles from "../hongchan.module.css";
 import { apiRequest, ApiError } from "@/lib/api";
 import { MockPhoto } from "./mock-photo";
-import { Editor } from "./scene-editor";
+import HabitatEditor from "./habitat-editor";
 
 type Project = { id: string; name: string; current_scene_id: string | null; updated_at: string };
 type Product = { asset_id: string; id: string; name: string; category: string; styles: string[]; dimensions: { width: number; depth: number; height: number }; sources: { seller: string; product_url: string | null; shop_contact: string | null }[] };
@@ -46,13 +46,11 @@ export default function Home() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [selected, setSelected] = useState<{ project: Project; scene: Scene | null } | null>(null);
-  const [openGeneration, setOpenGeneration] = useState(0);
   const [name, setName] = useState("");
   const [width, setWidth] = useState("4");
   const [length, setLength] = useState("5");
   const [height, setHeight] = useState("2.7");
   const [busy, setBusy] = useState(false);
-  const [dirty, setDirty] = useState(false);
   const [roomWidth, setRoomWidth] = useState("4");
   const [roomLength, setRoomLength] = useState("5");
   const [roomHeight, setRoomHeight] = useState("2.7");
@@ -63,18 +61,7 @@ export default function Home() {
     const [p, c] = await Promise.all([allPages<Project>("/projects/"), allPages<Product>("/catalog/products/")]);
     setProjects(p); setProducts(c);
   }, []);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
-  function confirmDiscard() {
-    return !dirty || window.confirm("มีการแก้ไขที่ยังไม่ได้บันทึก ต้องการออกจากห้องนี้หรือไม่?");
-  }
   function closeProject() {
-    if (!confirmDiscard()) return;
-    setDirty(false);
     setSelected(null);
     setCreating(false);
   }
@@ -99,13 +86,10 @@ export default function Home() {
     finally { setBusy(false); }
   }
   async function openProject(projectId: string) {
-    if (!confirmDiscard()) return;
     setError("");
     try {
       const project = await apiRequest<Project>(`/projects/${projectId}/`);
       const scene = project.current_scene_id ? await apiRequest<Scene>(`/scenes/${project.current_scene_id}/`) : null;
-      setDirty(false);
-      setOpenGeneration(value => value + 1);
       setSelected({ project, scene });
     }
     catch { setError("เปิดโปรเจกต์ไม่ได้ กรุณาลองอีกครั้ง"); }
@@ -147,11 +131,9 @@ export default function Home() {
     } finally { setBusy(false); }
   }
   async function logout() {
-    if (!confirmDiscard()) return;
-    try { await apiRequest("/auth/logout/", { method: "POST" }); setUser(null); setProjects([]); setProducts([]); setDirty(false); setSelected(null); setCreating(false); }
+    try { await apiRequest("/auth/logout/", { method: "POST" }); setUser(null); setProjects([]); setProducts([]); setSelected(null); setCreating(false); }
     catch { setError("ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง"); }
   }
-  const demoEnabled = process.env.NEXT_PUBLIC_FURNITURE_DEMO === "true";
 
   return (
     <div className={styles.site}>
@@ -162,8 +144,7 @@ export default function Home() {
             {user ? (
               <>
                 <button className={styles.navLink} onClick={closeProject}>โปรเจกต์ของฉัน</button>
-                {demoEnabled && <Link href="/design-room/">ทดลองจัดห้อง 3 มิติ</Link>}
-                <Link href="/cart/" onClick={event => { if (!confirmDiscard()) event.preventDefault(); }}>ตะกร้าจำลอง</Link>
+                <Link href="/cart/">ตะกร้าจำลอง</Link>
                 <span className={styles.username}>{user.username}</span>
                 <button className={styles.outline} onClick={logout}>ออกจากระบบ</button>
               </>
@@ -177,7 +158,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className={user || loading ? styles.content : undefined}>
+      <main className={selected?.scene ? styles.projectWorkspace : user || loading ? styles.content : undefined}>
         {error && (
           <div className="alert" role="alert">
             {error} <button onClick={() => setError("")} aria-label="ปิด">×</button>
@@ -209,16 +190,21 @@ export default function Home() {
             </section>}
 
             {selected && (
-              <section className={styles.editorPanel}>
-                <button className={styles.outline} onClick={closeProject}>← โปรเจกต์ของฉัน</button>
-                <h2>{selected.project.name}</h2>
+              <section className={selected.scene ? styles.habitatWorkspace : styles.editorPanel}>
                 {selected.scene ? (
-                  <>
-                    <p>เวอร์ชัน {selected.scene.manifest.revision} · วัตถุ {selected.scene.manifest.objects.length} ชิ้น</p>
-                    <Editor key={`${selected.project.id}-${openGeneration}`} scene={selected.scene} products={products} onDirtyChange={setDirty} />
-                  </>
+                  <HabitatEditor key={selected.project.id} projectId={selected.project.id}>
+                    <div className={styles.projectToolbar} lang="th">
+                      <button onClick={closeProject}>← โปรเจกต์ของฉัน</button>
+                      <div>
+                        <h2>{selected.project.name}</h2>
+                        <p>จัดห้องในแบบของคุณ · บันทึกในเบราว์เซอร์นี้</p>
+                      </div>
+                    </div>
+                  </HabitatEditor>
                 ) : (
                   <>
+                    <button className={styles.outline} onClick={closeProject}>← โปรเจกต์ของฉัน</button>
+                    <h2>{selected.project.name}</h2>
                     <MockPhoto key={selected.project.id} projectId={selected.project.id} onReady={() => {
                       void openProject(selected.project.id).then(refresh)
                         .catch(() => setError("โหลดรายการโปรเจกต์ไม่ได้"));
@@ -265,7 +251,6 @@ export default function Home() {
                 <p>ห้องชั้นให้คุณลองจัดเฟอร์นิเจอร์จากร้านค้าลงในห้อง 3 มิติ ดูว่าวางได้ไหม ก่อนตัดสินใจซื้อ</p>
                 <div className={styles.heroActions}>
                   <Link className={styles.action} href="/signin/">เริ่มจัดห้องฟรี</Link>
-                  {demoEnabled && <Link className={styles.outline} href="/design-room/">ดูห้องตัวอย่าง</Link>}
                 </div>
                 <p className={styles.heroNote}>ไม่ต้องติดตั้งอะไร ใช้บนคอมพิวเตอร์</p>
               </div>

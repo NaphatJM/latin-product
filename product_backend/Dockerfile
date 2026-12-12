@@ -50,13 +50,12 @@ COPY --from=frontend package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY --from=frontend next.config.ts next-env.d.ts tsconfig.json ./
 COPY --from=frontend src ./src
-COPY --from=frontend demos ./demos
 COPY --from=frontend public ./public
+COPY --from=frontend demos/furniture-mvp ./demos/furniture-mvp
 ENV BACKEND_ORIGIN=http://127.0.0.1:8000 NEXT_TELEMETRY_DISABLED=1
-ARG NEXT_PUBLIC_FURNITURE_DEMO=true
-RUN if [ "$NEXT_PUBLIC_FURNITURE_DEMO" = "true" ]; then \
-      cp -R demos/furniture-mvp public/ && rm public/furniture-mvp/README.md public/furniture-mvp/threejs/README.md public/furniture-mvp/START_LOCALHOST.bat; \
-    fi
+RUN mkdir -p public/furniture-mvp \
+    && cp -R demos/furniture-mvp/assets demos/furniture-mvp/models public/furniture-mvp/ \
+    && cp demos/furniture-mvp/*.json public/furniture-mvp/
 RUN npm run build
 
 

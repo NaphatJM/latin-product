@@ -265,10 +265,10 @@
   --hongchan-success: #166534;
   font: 400 15px/1.5 var(--font-body);
 }
-.site h1 { font-size: 32px; line-height: 1.3; }
-.site h2 { font-size: 24px; line-height: 1.35; }
-.site h3 { font-size: 18px; }
-.site :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.site h1:not(:global(.habitat-editor *)) { font-size: 32px; line-height: 1.3; }
+.site h2:not(:global(.habitat-editor *)) { font-size: 24px; line-height: 1.35; }
+.site h3:not(:global(.habitat-editor *)) { font-size: 18px; }
+.site :focus-visible:not(:global(.habitat-editor *)) { outline: 3px solid #2563eb; outline-offset: 2px; }
 .siteNav { font-size: 15px; gap: 8px; }
 .siteNav > a:not(.outline), .navLink { display: inline-flex; align-items: center; min-height: 44px; border-radius: 999px; padding-inline: 16px; }
 .siteNav > a:not(.outline):hover, .navLink:hover { background: var(--hongchan-soft); text-decoration: none; }
@@ -297,8 +297,8 @@
 .projectSection { padding-block: 40px 24px; }
 .sectionHeading h1 { margin: 0; }
 .projectSection .action { min-height: 48px; }
-.site label { font-size: 14px; font-weight: 500; color: var(--hongchan-ink); }
-.site input, .site select { min-height: 48px; border: 1px solid var(--hongchan-line); border-radius: 12px; }
+.site label:not(:global(.habitat-editor *)) { font-size: 14px; font-weight: 500; color: var(--hongchan-ink); }
+.site :is(input, select):not(:global(.habitat-editor *)) { min-height: 48px; border: 1px solid var(--hongchan-line); border-radius: 12px; }
 .editorPanel :global(.editor) { border-color: var(--hongchan-line); }
 .editorPanel :global(.editor-layout) { gap: 0; }
 .editorPanel :global(.editor-catalog) { background: var(--hongchan-soft); border-radius: 0; border: 0; border-inline-end: 1px solid var(--hongchan-line); }
@@ -337,4 +337,24 @@
 .cartTotal { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--hongchan-line); padding-top: 12px; }
 @media (max-width: 760px) {
   .checkoutLayout { grid-template-columns: minmax(0,1fr); gap: 16px; }
+}
+
+
+.projectWorkspace { width: 100%; }
+.habitatWorkspace {
+  height: calc(100dvh - 73px);
+  min-height: 620px;
+}
+.projectToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  font-family: var(--font-body);
+}
+.projectToolbar h2, .projectToolbar p { margin: 0; }
+.projectToolbar h2 { font-size: 1.1rem; }
+.projectToolbar p { font-size: .85rem; }
+@media (max-width: 760px) {
+  .habitatWorkspace { height: auto; min-height: 0; }
 }

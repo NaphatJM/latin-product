@@ -25,7 +25,7 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-Open Room Planner at http://localhost:3000/. Use **ลองจัดห้อง** to open the bundled [Habitat Furniture MVP](product_frontend/demos/furniture-mvp/README.md). The demo saves layouts in the browser. Signed-in Room Planner projects use Django and Scene v1.
+Open Room Planner at http://localhost:3000/. Sign in, then open a project to use **จัดห้องในแบบของคุณ**. The workspace uses the original furniture planner and saves its layout for the current project in the browser.
 
 Next.js serves port 3000 and forwards browser API calls to Django on the Compose network. Django serves port 8000. Compose starts PostgreSQL, Redis, MinIO and the Celery services, initializes the private bucket and applies migrations. MinIO uses ports 9000 and 9001.
 
@@ -36,7 +36,7 @@ docker build --target backend -t room-planner-backend ./product_backend
 docker build --build-arg BACKEND_ORIGIN=http://web:8000 -t room-planner-frontend ./product_frontend
 ```
 
-The local Compose build and the Cloud Run image include the Furniture MVP at `/design-room/` with bundled assets under `/furniture-mvp/`. The independent frontend build and standalone bundle Compose profile omit the demo. `NEXT_PUBLIC_FURNITURE_DEMO` is a build argument.
+The [Habitat Furniture MVP](product_frontend/demos/furniture-mvp/README.md) remains available as a standalone development reference in the repository.
 
 For backend-only development or the backend suite, use [compose.backend.yml](compose.backend.yml). Use a separate project name for test volumes.
 
@@ -55,7 +55,7 @@ For a team demo with its own URL, set `DJANGO_DEBUG=False` and configure `DJANGO
 
 To seed the two local starter products and the two room templates, run `docker compose exec web python manage.py seed_room_planner_demo --owner <staff-username>` with an existing active Django staff account. The models are original size proxies. Product dimensions and seller details are recorded in the [frontend handoff](docs/BACKEND-HANDOFF.md). Mock Photo uses the bundled synthetic reference image at `/api/v1/mock-photo/reference/`. Set `DJANGO_MOCK_PHOTO_ENABLED=False` in `.env` to pause new submissions.
 
-The Cloud Run image seeds the same two starter products after startup using `seed_room_planner_demo --catalog-only`. The saved-project editor uses this Django catalog. The Furniture MVP uses its bundled catalog.
+The Cloud Run image seeds the same two starter products after startup using `seed_room_planner_demo --catalog-only`. For the local stack, run `docker compose exec web python manage.py seed_room_planner_demo --catalog-only` to load just those products.
 
 ## Repository entry points
 
