@@ -61,6 +61,9 @@ MUST marks a required PoC outcome. SHOULD marks a recommendation with an explain
 | DEC-005 | The team curates product listings from multiple online and local shops. Users can follow or contact the original seller independently, or use the combined cart. The future managed-order service tracks only orders made through the platform. |
 | DEC-006 | Checkout demonstrates immediate payment and one confirmation using mock data. The PoC has no live customers, live payments or supplier order placement. |
 | DEC-007 | Existing Django scaffold is the backend starting point. |
+| DEC-008 | The owner approved implementing and checking Scene v1 for the existing PoC scope. Keep rectangle and L-shape manual rooms, Y-up, metres and XYZ Euler radians. Catalog instances use their recorded size. Integrated browser conformance remains a TASK-02 deliverable. |
+| DEC-009 | The owner approved a synthetic input and empty-shell pair for local Mock Photo, matched by the verified input SHA-256, and the local job limits in the TASK-05 design. Hosted limits and public release remain separate approvals. |
+| DEC-010 | A verified source upload with no associated job expires 24 hours after verification. Retain protected scene and job artifacts while referenced and apply the existing seven-day rule to job sources. |
 
 ## Assumptions
 
@@ -77,7 +80,7 @@ MUST marks a required PoC outcome. SHOULD marks a recommendation with an explain
 | OQ-001 | Which exact models, versions, providers and fallback are approved after quality, license, quota, data processing and hardware checks? | TASK-01 before external inference. |
 | OQ-002 | What upload byte/pixel bounds, scene budgets, browser matrix, fixture pass criteria and job latency targets apply to the PoC? | TASK-02 and the public demo release checks for web limits. TASK-01 for Real AI fixture and runtime budgets. |
 | OQ-003 | Apply the public PoC retention schedule in IMPLEMENTATION_PLAN.md. Confirm remaining deletion and consent withdrawal details for future pilot data and external processors. | Before using future pilot images. TASK-03 authentication can proceed independently. |
-| OQ-004 | What retry windows, job timeouts, poll intervals, operator limits and rate limits apply? | TASK-05 before enabling Mock Photo. TASK-06 for Real AI limits. |
+| OQ-004 | Confirm job limits against hosted load and record the separate Real AI profile. DEC-009 sets the local Mock Photo profile. | TASK-10 for public Mock Photo. TASK-06 for Real AI. |
 | OQ-005 | Which host, storage and network topology will the PoC demo use? | TASK-10 before deployment. |
 | OQ-006 | Which room categories, additional shapes, wall openings and manual dimension controls are needed? Is photo scale calibration in scope? | Before finalizing room and scene contracts. Rectangular and L-shaped demo fixtures are the proposed starting set. |
 | OQ-007 | Should the product support finding similar items from a Pinterest image or link, and should users download GLB? | Product follow-on decision. |

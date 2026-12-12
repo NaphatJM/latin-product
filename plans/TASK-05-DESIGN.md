@@ -1,6 +1,6 @@
 # TASK-05 durable jobs and Mock Photo
 
-Status is proposed. This document starts the backend design for FR-003, FR-004 and NFR-003. It uses the locally verified TASK-04 project and upload APIs. TASK-04 remains subject to the shared Scene v1 review under TASK-02.
+The owner approved the local Mock Photo fixture selection and job limits in DEC-009. The implementation uses the verified TASK-04 upload APIs, a synthetic paired fixture and the [backend handoff contract](../docs/BACKEND-HANDOFF.md). Hosted release values and integrated browser conformance remain open.
 
 See the [Room Studio integration analysis](ROOM-STUDIO-INTEGRATION.md) for the frontend boundary, persistence model and evidence from the AI team's demo.
 
@@ -12,11 +12,13 @@ See the [Room Studio integration analysis](ROOM-STUDIO-INTEGRATION.md) for the f
 | Fixture submission | The proposed Jobs API accepts a verified project asset ID, while public Mock Photo requires an approved fixture selection. Confirm how the selection acquires a project-scoped source reference before fixing the wire payload. A successful TASK-04 upload proves media validation, and fixture authorization requires its own check. |
 | OQ-004 | Approve the job deadline, lease and heartbeat intervals, recovery attempts and backoff, polling cadence, submission rate and concurrency limits, and operator controls before enabling Mock Photo. Verify the values against queue delay and worker recovery in the demo environment. |
 
-For owner review, keep `source_asset_id` as the request field and require an exact match between the verified asset digest and a server-maintained approved fixture entry. That entry pins the shell digest and fixture version. This would reuse the upload API and preserve project ownership. Approval requires the actual photo and shell and a Scene v1 conformance record.
+The local submit route accepts `source_asset_id`. It requires an exact match between the verified asset digest and the approved fixture profile, which pins the shell digest, fixture version and scene schema. The local pair and hashes are recorded in the handoff.
 
-Proposed local demo settings for OQ-004 are a 5-minute job deadline from submission, a 60-second lease renewed every 15 seconds, reconciliation every 10 seconds, two automatic recovery attempts with 5- and 15-second backoff, and status polling every 2 seconds while active. Limit new submissions and user retries together to 6 per account per minute, with one active job per project, two per account and four across the demo. An operator can pause new submissions and inspect or reconcile outstanding work. Verify these limits in the Compose environment before adopting them.
+The approved local profile uses a five-minute job deadline, a 60-second lease, reconciliation every ten seconds, two automatic recovery attempts with five- and fifteen-second backoff and two-second browser polling. The worker renews its lease before the bounded publication step. New submissions and retries share the six-per-minute per-account limit. Active limits are one per project, two per account and four per deployment. The operator can pause admission by configuration.
 
-The internal submission service checks the verified upload association and delegates fixture authorization and version resolution to the caller-supplied policy. Tests supply controlled policies. The API and worker still need the approved policy and limits before exposing the Mock flow.
+The internal submission service checks the verified upload association and delegates fixture authorization and version resolution to the server's pinned policy. The worker checks the same policy and validates the immutable candidate before publication.
+
+Local Compose routes outbox reconciliation and media cleanup to workers separate from Mock Photo processing. Cleanup has its own bounded batch and runtime so media deletion can retry independently of job claims and cancellation.
 
 ## Backend sequence
 

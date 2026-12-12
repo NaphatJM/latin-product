@@ -16,6 +16,7 @@ from django.db import transaction
 from django.http import HttpRequest
 from django.http import HttpResponse
 from django.http import JsonResponse
+from django.middleware.csrf import get_token
 from django.shortcuts import redirect
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
@@ -167,7 +168,7 @@ def sign_in_page(request: HttpRequest) -> HttpResponse:
 @ensure_csrf_cookie
 @require_GET
 def csrf(request: HttpRequest) -> HttpResponse:
-    return HttpResponse(status=204)
+    return HttpResponse(status=204, headers={'X-CSRFToken': get_token(request), 'Cache-Control': 'no-store'})
 
 
 @require_POST

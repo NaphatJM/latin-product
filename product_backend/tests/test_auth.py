@@ -1,10 +1,19 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+from threading import Barrier
+from unittest.mock import Mock
 from unittest.mock import patch
 from urllib.parse import parse_qs
 from urllib.parse import urlparse
 
 import pytest
+from django.contrib.auth import get_user_model
+from django.contrib.sessions.models import Session
+from django.db import close_old_connections
+from django.db import connection
 from django.test import Client
 from django.test import override_settings
+from django.utils import timezone
 
 from users.models import ExternalIdentity
 
@@ -101,3 +110,53 @@ def test_identity_limit_runs_only_after_verified_token():
     assert 'error=' in response.url
     assert limiter.call_args_list[1].args == ('identity', 'https://accounts.google.com:subject', 20)
     assert not ExternalIdentity.objects.exists()
+
+
+@pytest.mark.django_db
+def test_expired_session_and_authenticated_logout():
+    user = get_user_model().objects.create_user(username='session-demo')
+    browser = Client(enforce_csrf_checks=True)
+    browser.force_login(user)
+    assert browser.get('/api/v1/auth/me/').status_code == 200
+    Session.objects.filter(pk=browser.session.session_key).update(expire_date=timezone.now() - timedelta(seconds=1))
+    assert browser.get('/api/v1/auth/me/').status_code == 401
+    browser.force_login(user)
+    assert browser.get('/api/v1/auth/csrf/').status_code == 204
+    assert browser.post('/api/v1/auth/logout/', HTTP_X_CSRFTOKEN=browser.cookies['csrftoken'].value).status_code == 204
+    assert browser.get('/api/v1/auth/me/').status_code == 401
+
+
+@pytest.mark.django_db(transaction=True)
+@override_settings(GOOGLE_CLIENT_ID='client', GOOGLE_CLIENT_SECRET='secret', GOOGLE_REDIRECT_URI='https://example.com/callback')
+def test_concurrent_callbacks_reuse_one_local_user():
+    if connection.vendor != 'postgresql':
+        pytest.skip('Requires independent PostgreSQL transactions')
+    barrier = Barrier(2)
+
+    def validate(token, *_args, **_kwargs):
+        barrier.wait(timeout=10)
+        return {'iss': 'https://accounts.google.com', 'sub': 'same-account', 'nonce': token}
+
+    def exchange_token(_url, data, **_kwargs):
+        response = Mock()
+        response.json.return_value = {'id_token': data['code']}
+        return response
+
+    def login_with_provider_fixture():
+        close_old_connections()
+        try:
+            browser = Client()
+            result = browser.get('/api/v1/auth/google/start/')
+            params = parse_qs(urlparse(result.url).query)
+            outcome = browser.get('/api/v1/auth/google/callback/', {'state': params['state'][0], 'code': params['nonce'][0]})
+            assert outcome.url == '/'
+            return browser.get('/api/v1/auth/me/').json()['id']
+        finally:
+            close_old_connections()
+
+    with patch('users.views.requests.post', side_effect=exchange_token), patch('users.views.id_token.verify_oauth2_token', side_effect=validate):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(login_with_provider_fixture), pool.submit(login_with_provider_fixture)]
+            account_ids = {future.result(timeout=15) for future in futures}
+    assert len(account_ids) == 1
+    assert ExternalIdentity.objects.count() == get_user_model().objects.count() == 1

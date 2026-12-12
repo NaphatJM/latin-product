@@ -1,6 +1,7 @@
 import json
 import logging
 from datetime import UTC
+from datetime import datetime
 from datetime import timedelta
 from pathlib import Path
 from uuid import UUID
@@ -20,18 +21,27 @@ from django.views.decorators.http import require_http_methods
 from django.views.decorators.http import require_POST
 from rest_framework import serializers
 
+from .glb import GLB_MEDIA_TYPE
+from .limits import ResourceLimitError
 from .models import Asset
 from .models import Project
 from .models import Scene
 from .rooms import RoomError
+from .scene_saves import InvalidSceneObjectError
+from .scene_saves import RevisionConflictError
+from .scene_saves import RevisionInput
+from .scene_saves import placeable_variants
+from .scene_saves import save_revision
 from .services import SceneExistsError
 from .services import create_manual_scene
+from .services import create_project
 from .upload_storage import StorageUnavailableError
 from .upload_storage import storage
 from .uploads import FORMATS
 from .uploads import MAX_BYTES
 from .uploads import UploadError
 from .uploads import complete_upload
+from .uploads import source_expiration
 from .uploads import start_upload
 
 
@@ -102,7 +112,10 @@ def projects(request: HttpRequest) -> HttpResponse:
         serializer = ProjectInput(data=data)
         if set(data) != {'name'} or not isinstance(data.get('name'), str) or not serializer.is_valid():
             return JsonResponse({'detail': 'Invalid project name.'}, status=400)
-        project = Project.objects.create(owner_id=request.user.pk, name=serializer.validated_data['name'])
+        try:
+            project = create_project(request.user.pk, serializer.validated_data['name'])
+        except ResourceLimitError as exc:
+            return upload_error(str(exc), 429)
         return JsonResponse(project_json(project), status=201)
     try:
         limit = min(max(int(request.GET.get('limit', '20')), 1), 100)
@@ -143,13 +156,46 @@ def manual_scene(request: HttpRequest, project_id: str) -> HttpResponse:
     return JsonResponse(manifest, status=201)
 
 
-@require_GET
-def scene_detail(request: HttpRequest, scene_id: str) -> HttpResponse:
+@require_http_methods(['GET', 'PATCH'])
+def scene_detail(request: HttpRequest, scene_id: UUID) -> HttpResponse:
     if not authorized(request):
         return JsonResponse({'detail': 'Authentication required.'}, status=401)
+    assert request.user.pk is not None
     scene = get_object_or_404(Scene, pk=scene_id, project__owner=request.user)
+    if request.method == 'PATCH':
+        try:
+            serializer = RevisionInput(data=body(request))
+        except ValueError:
+            return upload_error('invalid_scene_request', 400)
+        if not serializer.is_valid():
+            return upload_error('invalid_scene_request', 400)
+        data = serializer.validated_data
+        try:
+            manifest = save_revision(scene_id, request.user.pk, data['base_revision'], data['objects'])
+        except Project.DoesNotExist:
+            return upload_error('not_found', 404)
+        except InvalidSceneObjectError:
+            return upload_error('invalid_scene_object', 422)
+        except ResourceLimitError as exc:
+            return upload_error(str(exc), 429)
+        except RevisionConflictError as exc:
+            return JsonResponse(
+                {
+                    'error': {
+                        'code': 'revision_conflict',
+                        'message': 'The scene revision changed.',
+                        'details': {'current_revision': exc.current_revision},
+                    }
+                },
+                status=409,
+            )
+        return JsonResponse({'manifest': manifest}, headers={'Cache-Control': 'no-store'})
     revision = get_object_or_404(scene.revisions, revision=scene.current_revision)
-    return JsonResponse({'manifest': revision.manifest, 'asset_urls': {}})
+    try:
+        urls = {str(ref.asset_id): signed_asset(ref.asset) for ref in revision.asset_references.select_related('asset')}
+    except StorageUnavailableError:
+        return upload_error('storage_unavailable', 503)
+    return JsonResponse({'manifest': revision.manifest, 'asset_urls': urls}, headers={'Cache-Control': 'no-store'})
 
 
 def upload_error(code: str, status: int) -> JsonResponse:
@@ -209,18 +255,36 @@ def upload_complete(request: HttpRequest, session_id: UUID) -> HttpResponse:
 def asset_download(request: HttpRequest, asset_id: UUID) -> HttpResponse:
     if not authorized(request):
         return upload_error('authentication_required', 401)
-    asset = Asset.objects.filter(pk=asset_id, project__owner_id=request.user.pk).first()
+    asset = Asset.objects.filter(pk=asset_id, project__owner_id=request.user.pk, source_deleted_at__isnull=True).first()
+    if asset is None:
+        published = placeable_variants().filter(approved_model_id=asset_id).exists()
+        catalog = Asset.objects.filter(pk=asset_id, media_type=GLB_MEDIA_TYPE)
+        if not published:
+            catalog = catalog.filter(scene_references__revision__scene__project__owner_id=request.user.pk)
+        else:
+            catalog = catalog.filter(project__isnull=True)
+        asset = catalog.first()
     if asset is None:
         return upload_error('not_found', 404)
-    ttl = settings.UPLOAD_URL_SECONDS
     try:
-        if not 1 <= ttl <= 3600:
-            raise StorageUnavailableError
-        expires_at = timezone.now() + timedelta(seconds=ttl)
-        url = storage().sign('get_object', asset.storage_key, ttl)
+        expiry = source_expiration(asset)
+        payload = signed_asset(asset) if expiry is None else signed_asset(asset, deadline=expiry)
+    except UploadError as exc:
+        return upload_error(exc.code, exc.status)
     except StorageUnavailableError:
         return upload_error('storage_unavailable', 503)
     logger.info('Asset download URL issued actor=%s asset=%s', request.user.pk, asset.pk)
-    response = JsonResponse({'url': url, 'expires_at': expires_at.isoformat()})
-    response['Cache-Control'] = 'no-store'
-    return response
+    return JsonResponse(payload, headers={'Cache-Control': 'no-store'})
+
+
+def signed_asset(asset: Asset, *, deadline: datetime | None = None) -> dict[str, str]:
+    ttl = settings.UPLOAD_URL_SECONDS
+    if not 1 <= ttl <= 3600:
+        raise StorageUnavailableError
+    now = timezone.now()
+    if deadline is not None:
+        ttl = min(ttl, int((deadline - now).total_seconds()))
+        if ttl < 1:
+            raise UploadError('not_found', 404)
+    expires_at = now + timedelta(seconds=ttl)
+    return {'url': storage().sign('get_object', asset.storage_key, ttl), 'expires_at': expires_at.isoformat()}

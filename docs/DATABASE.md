@@ -43,7 +43,7 @@ erDiagram
 | Export (deferred) | `scene_revision_id` FK, `format` text, `status` text, `asset_id` nullable FK Asset, `error_code` nullable text, `lease_until` nullable timestamp, `fence` bigint, `created_at`, `finished_at` nullable | Unique revision/format for idempotent request. Ready requires a same-project validated asset. Index status/lease and creation time for recovery. |
 | SceneRevisionAsset | `scene_revision_id` FK, `asset_id` FK | Derived index for asset lifecycle checks. Unique pair and index by asset ID. |
 
-Additional PoC entities are proposals. Final field types and API contracts require review.
+The local PoC implements catalog, templates, share publications and mock commerce. Review the migrations and OpenAPI for concrete field types and transport contracts.
 
 | Entity | Proposed records and invariants |
 | --- | --- |
@@ -61,6 +61,10 @@ Enforce cross-project references and immutable metadata in transactional domain 
 Upload bytes become usable only after finalization validates and freezes their identity. Stage artifacts remain staged until publication. A worker crash between object and database writes can leave orphan bytes. Reconcile by immutable key and checksum before deleting staged objects past the approved grace period. Storage deletion uses explicit eligibility checks. General soft delete is deferred pending OQ-003. Use expand/backfill/contract for incompatible migrations, test against PostgreSQL, preserve historical manifests and rehearse restore before destructive schema changes.
 
 For source uploads, a null session asset identifies an unverified session. Finalization reads a bounded snapshot, validates those same bytes and conditionally writes the immutable verified key before committing the asset and its SHA-256. The session row serializes completion and cleanup. Cleanup records success after the storage operations succeed and retains completed assets.
+
+Post-job source cleanup expires the bytes seven days after the latest associated job termination once all associated jobs are terminal. The project row serializes cleanup with new job admission. The asset retains integrity and job-history metadata, with `source_deleted_at` recording successful deletion. `SceneRevisionVariant` protects variant identity for saved layouts. A share pins a revision and a product snapshot. Private copies have a new project and revision, and keep derived asset references through `SceneRevisionAsset`.
+
+Verified source files without a job expire 24 hours after verification. Upload sessions retain the terminal content error for completion replays. `SceneObjectBinding` pins the asset and variant of an instance UUID for the life of its scene. Backfill retains the latest binding for any preexisting UUID that was already reused in historical revisions. Copied layouts start their own bindings.
 
 If the GLB export candidate is approved, persist an export as PENDING before dispatch. Reconcile undelivered or abandoned export records from database state. Use an atomic claim with an expiry and a changing fence as for jobs. Only the current claim can complete the export.
 

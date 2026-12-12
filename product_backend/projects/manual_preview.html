@@ -43,7 +43,7 @@ async function api(path, data) {
   if (data) {
     const bootstrap = await fetch('/api/v1/auth/csrf/');
     if (!bootstrap.ok) throw Error('Could not start a session.');
-    const token = document.cookie.split('; ').find(cookie => cookie.startsWith('csrftoken='))?.split('=')[1];
+    const token = bootstrap.headers.get('X-CSRFToken');
     options = {method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':token ?? ''}, body:JSON.stringify(data)};
   }
   const response = await fetch('/api/v1/' + path, options);

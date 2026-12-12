@@ -1,6 +1,10 @@
-# Proposed API contract
+# API contract
 
 Prefix `/api/v1/`. Use JSON, ISO 8601 UTC timestamps, opaque identifiers, and same-origin Django sessions after Google sign-in. Require CSRF for unsafe app requests. Requests below omit the prefix. All private resource operations require an active account and owner access. The explicit guest share projection has its own read boundary. Route and shape details below are proposals subject to the gates in SPEC.md. Account deactivation uses controlled Django administration.
+
+The implemented PoC routes are described in [OpenAPI](../product_backend/product_backend/openapi.json) and served at `/api/v1/openapi.json`. Consent, Real AI and GLB export entries in this document describe gated future work.
+
+The CSRF bootstrap includes a masked `X-CSRFToken` response header for unsafe requests. The served OpenAPI reflects the app's cookie configuration. Identical scene saves keep the same revision. Oversized object lists are validation errors and account write or count budgets return `429`. For project-scoped shells, a guest share returns an application asset URL with a short-lived grant that also checks that the share is active.
 
 ## Auth
 
@@ -31,7 +35,7 @@ Send the exact image bytes with `PUT` and the signed `Content-Type` and `Content
 
 ## Jobs
 
-The public Mock Photo flow is fixture-only. The published scene identifies the result as Mock and its scale as approximate. The fixture selection payload remains subject to Scene v1 and fixture approval.
+Mock Photo is fixture-only. The published scene has `room.result_kind: "mock"` and `scale_calibrated: false`. Download the approved synthetic PNG at `GET /mock-photo/reference/`, upload those exact bytes through the verified upload flow, then submit its `source_asset_id`. The API accepts an empty retry body and uses the original fixture and configuration. The accepted job status URL is in `Location`. Poll every two seconds while active in the local demo.
 
 | Method and path | Input | Success |
 | --- | --- | --- |
@@ -54,7 +58,7 @@ Consent requests carry a disclosure version string and a nonempty list of provid
 | PATCH `/scenes/{id}/` | `{base_revision, objects}` with the complete editable object list | 200 `{manifest}` |
 | GET `/assets/{id}/download/` | Referenced authorized asset or approved catalog UUID | 200 `{url, expires_at}` |
 
-`asset_urls` maps asset UUID strings to `{url, expires_at}`. A stale save returns 409 `revision_conflict` with `current_revision` in error details. Server assigns the next revision and preserves room geometry, source and calibration metadata. Catalog objects refer to a variant as well as its approved model. The server validates product identity and size.
+`asset_urls` maps asset UUID strings to `{url, expires_at}`. A stale save returns 409 `revision_conflict` with `current_revision` in error details. Server assigns the next revision and preserves room geometry, source and calibration metadata. Catalog objects refer to a variant as well as its approved model. Existing instances retain their model and variant when edited. The server accepts scale `[1, 1, 1]` for catalog products in this PoC. Room openings and object transforms use the coordinate rules in the [backend handoff](BACKEND-HANDOFF.md).
 
 ### Proposed manifest
 
@@ -104,7 +108,7 @@ A render of the saved layout can be generated from the authorized browser view f
 | PUT `/cart/items/{variant_id}/` | Quantity, with zero removing the line | 200 updated cart |
 | POST `/cart/checkout/` | Idempotency key and reviewed cart version | 201 single simulated confirmation or 200 replay |
 
-The confirmation contains demo status, lines and a combined fixture total. Reject stale cart versions, empty carts and unavailable demo listings. A direct store visit is not a checkout operation.
+Send `{quantity}` to update a line and `{version}` with an `Idempotency-Key` to confirm the quote returned by the cart API. The version is an opaque token that covers cart identity, revision, availability and fixture prices. The confirmation contains demo status, lines and a combined fixture total. Prices are decimal strings and a three-letter currency. Reject stale quotes, empty carts and unavailable demo listings. A combined quote requires one currency. A direct store visit is outside the checkout flow.
 
 ## GLB exports (deferred)
 

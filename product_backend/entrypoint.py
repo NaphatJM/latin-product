@@ -27,7 +27,7 @@ cmd = [
     '--access-logfile',
     '-',
     '--access-logformat',
-    '%(h)s %(l)s %(u)s %(t)s "%(m)s %(U)s %(H)s" %(s)s %(b)s "%(a)s"',
+    '%(h)s %(t)s %(m)s %(H)s %(s)s %(b)s %(D)s',
     '--error-logfile',
     '-',
     '--capture-output',

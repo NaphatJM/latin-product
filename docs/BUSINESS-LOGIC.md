@@ -9,7 +9,7 @@
 | BR-005 | An object keeps its stable ID across revisions. Mesh references are immutable. A save adds one revision only when the expected base matches. | FR-005, FR-006 |
 | BR-006 | If FR-007 is approved, export resolves assets and transforms from its pinned revision. Failures affect export status only. | FR-007 (deferred) |
 | BR-007 | Authorize every outbound provider call by stage, data, consent and budget. Paid inference is disabled. A provider failure can use only an approved, eligible fallback. | NFR-002, NFR-004 |
-| BR-008 | Protect media still referenced by retained jobs, revisions or exports. Cleanup eligibility requires a reference check and the approved retention policy. | NFR-007 |
+| BR-008 | Protect media used by active work and retained derived revisions or exports. Terminal job lineage retains source identity and checksum. Raw bytes expire under the approved schedule after the last associated job terminates. | NFR-007 |
 | BR-009 | Manual creation stores a valid dimensioned shell with an initial revision without a photo or a job. | FR-008 |
 | BR-010 | A placed product retains the catalog variant’s dimensions and identity. Only approved assets and sources appear in the planner. The product list aggregates instances by variant. | FR-005, FR-009 |
 | BR-011 | Starting from a template or copying a shared design creates an independent private project. Copy only the published layout and eligible assets. | FR-010, FR-011 |

@@ -2,11 +2,11 @@
 
 Run unit checks for validators, transform serialization, state transitions, quota decisions and revision compare-and-swap. Run integration cases on PostgreSQL, Redis and private object storage with duplicate delivery and controlled clock/failure fixtures. Use adapter doubles for repeatable CI. Run approved live-provider and GPU measurements separately with authorized fixtures. Browser tests include interaction, keyboard, status and accessibility. Demo acceptance uses the approved profile, limits and browser matrix and records build, fixture, result and owner.
 
-Local backend evidence: the shared Compose test runner passed the full suite of 82 tests and 6 subtests on PostgreSQL with private MinIO. TASK-04 T-01 coverage includes cross-account denial and CSRF. T-02 coverage includes signed PUT length and expiry, corrupt and forged media, dimension and request limits, concurrent completion and replay, immutable downloads, orphan reconciliation and cleanup failure/retry. T-11 API coverage includes manual room creation, opening reload and concurrent creation. Browser acceptance is tracked in the frontend phase.
+The full local backend suite passed 122 tests and 6 subtests on Docker Compose using a freshly created PostgreSQL test database. Coverage includes private MinIO upload and artifact download, Mock Photo through Redis and a Celery worker, separate queue routing, duplicate and expired job delivery, source expiration and cleanup, concurrent scene saves, restoration of pinned object identity, share and asset-grant revocation, log redaction, GLB validation, checkout replay, and the OpenAPI session and CSRF contract. A scratch migration preserved an existing scene object binding. A PostgreSQL scratch restore confirmed the archived fixture digest. Browser and hosted acceptance remain open.
 
 ## Cases
 
-TASK-03 was closed at the owner's direction with T-01 still pending. The local first Google sign-in created an identity. The remaining authentication, concurrency, shared-IP load and deployment checks are recorded in [TASKS.md](TASKS.md) and [AUTH-COMPLETION-DESIGN.md](AUTH-COMPLETION-DESIGN.md). Complete cross-account checks when TASK-04 resources exist and proxy checks under TASK-10.
+TASK-03 was closed at the owner's direction with full T-01 still pending. The first local Google sign-in created an identity. Controlled tests verify concurrent callbacks against PostgreSQL, expiry, deactivation, authenticated logout and cross-account denial for private resources. Verify returning live Google sign-in, hosted shared-IP load and trusted proxy handling during the release checks. See [TASKS.md](TASKS.md) and [AUTH-COMPLETION-DESIGN.md](AUTH-COMPLETION-DESIGN.md).
 
 | ID | Layer | Procedure | Pass condition |
 | --- | --- | --- | --- |

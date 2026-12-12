@@ -1,6 +1,6 @@
 # Architecture
 
-The project uses the existing Django scaffold as its starting point. The design below is the proposed implementation baseline. The PoC scope and policies in [SPEC.md](SPEC.md) are confirmed. Release needs the evidence and approvals in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+The project uses the existing Django scaffold as its starting point. The PoC scope and policies in [SPEC.md](SPEC.md) are confirmed. Local Compose runs the API, worker and scheduler for the fixture-only Mock Photo pipeline. PostgreSQL owns job transitions, revision history, publication records and checkout confirmations. For implemented routes and browser responsibilities see the [backend handoff](docs/BACKEND-HANDOFF.md). Release needs the evidence and approvals in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 ```mermaid
 flowchart LR

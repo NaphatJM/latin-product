@@ -22,7 +22,11 @@ Isolate the simulation from payment, fulfillment and supplier integrations. Use 
 - For PoC, use authorized fixtures and record permissions for outbound use. For real pilot images, record affirmative consent for an approved provider and disclosed data scope. Recheck authorization before every outbound call, including retries and fallback. If no approved route is available, stop before disclosure and return a safe error.
 - Enforce the approved lifecycle for source media, intermediates, consent records, audit logs and exports. OQ-003 gates use of real pilot imagery.
 
-Configure the private S3 endpoints, bucket, signed URL lifetime and storage CORS for the environment. Give the backend principal only the required staging and verified object permissions. Run `manage.py cleanup_uploads` periodically and monitor failures for retry. Post-job raw-photo deletion requires the job termination record.
+Configure the private S3 endpoints, bucket, signed URL lifetime and storage CORS for the environment. Give the backend principal only the required staging and verified object permissions. Local Celery Beat schedules staging and post-job source cleanup hourly. Use `manage.py cleanup_uploads` for an operator-triggered run and monitor failures for retry. Post-job raw-photo deletion requires the termination record and a protected-reference check. Link revocation stops further share reads and URL issuance. URLs already issued keep their configured lifetime.
+
+Guest reads of project-scoped shells use short-lived application grants and check share revocation on every fetch. Their URLs omit underlying storage keys. Gunicorn omits raw paths and Django masks share paths. Set the same rules on any hosted proxy, CDN and telemetry collector. If a link appeared in logs, revoke it and publish a replacement through the owner API.
+
+Verified uploads with no job expire after 24 hours. Source download grants end by the logical deadline even if physical cleanup is pending. Content validation failures are recorded for the upload session. Start a fresh session after a terminal validation failure. Missing objects and temporary storage errors can retry the existing session.
 
 ## Secrets, abuse controls and audit
 

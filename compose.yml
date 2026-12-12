@@ -21,6 +21,7 @@ x-app: &app
     DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,web}
     DJANGO_DATABASE_URL: ${DJANGO_DATABASE_URL:-postgres://product_backend:product_backend@db:5432/product_backend}
     DJANGO_REDIS_URL: ${DJANGO_REDIS_URL:-redis://redis:6379/0}
+    DJANGO_MOCK_PHOTO_ENABLED: ${DJANGO_MOCK_PHOTO_ENABLED:-True}
     DJANGO_GOOGLE_CLIENT_ID: ${DJANGO_GOOGLE_CLIENT_ID:-}
     DJANGO_GOOGLE_CLIENT_SECRET: ${DJANGO_GOOGLE_CLIENT_SECRET:-}
     DJANGO_GOOGLE_REDIRECT_URI: ${DJANGO_GOOGLE_REDIRECT_URI:-http://localhost:8000/api/v1/auth/google/callback/}
@@ -108,7 +109,39 @@ services:
 
   worker:
     <<: *app
-    command: [celery, -A, product_backend, worker, --loglevel=INFO, --concurrency=1]
+    command: [celery, -A, product_backend, worker, --loglevel=INFO, --concurrency=1, -Q, product_backend, -n, 'mock@%h']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  job-control:
+    <<: *app
+    command: [celery, -A, product_backend, worker, --loglevel=INFO, --concurrency=1, -Q, job_control, -n, 'control@%h']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  media-maintenance:
+    <<: *app
+    command: [celery, -A, product_backend, worker, --loglevel=INFO, --concurrency=1, -Q, media_maintenance, -n, 'media@%h']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  beat:
+    <<: *app
+    command: [celery, -A, product_backend, beat, --loglevel=INFO, --schedule=/tmp/room-planner-beat]
     depends_on:
       migrate:
         condition: service_completed_successfully

@@ -2,6 +2,8 @@ from typing import Any
 
 from django.db import transaction
 
+from .limits import check_project_budget
+from .limits import lock_account
 from .models import Project
 from .models import Scene
 from .models import SceneRevision
@@ -10,6 +12,13 @@ from .rooms import build_room
 
 class SceneExistsError(ValueError):
     pass
+
+
+@transaction.atomic
+def create_project(owner_id: int, name: str) -> Project:
+    lock_account(owner_id)
+    check_project_budget(owner_id)
+    return Project.objects.create(owner_id=owner_id, name=name)
 
 
 @transaction.atomic
