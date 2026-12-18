@@ -197,7 +197,7 @@
 .projectSection { padding-block: 40px 24px; }
 .sectionHeading h1 { margin: 0; }
 .site label:not(:global(.habitat-editor *)) { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
-.site :is(input, select):not(:global(.habitat-editor *)) { min-height: 48px; border: 1px solid var(--color-border-default); border-radius: 12px; }
+.site :is(input:not([type="radio"], [type="checkbox"], [type="file"]), select):not(:global(.habitat-editor *)) { min-height: 48px; border: 1px solid var(--color-border-default); border-radius: 12px; }
 .editorPanel :global(.editor) { border-color: var(--color-border-default); }
 .editorPanel :global(.editor-layout) { gap: 0; }
 .editorPanel :global(.editor-catalog) { background: var(--color-bg-subtle); border-radius: 0; border: 0; border-inline-end: 1px solid var(--color-border-default); }

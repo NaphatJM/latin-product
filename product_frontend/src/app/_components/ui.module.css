@@ -39,7 +39,7 @@
   font: var(--text-body);
 }
 .control:focus-within { border-color: var(--color-border-focus); box-shadow: 0 0 0 1px var(--color-border-focus); }
-.field .control > .input {
+.field .control > .input.input {
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -56,4 +56,53 @@
 .invalid .control { border-color: var(--color-border-danger); box-shadow: 0 0 0 1px var(--color-border-danger); }
 .invalid .helper { font: var(--text-caption-strong); color: var(--color-text-danger); }
 .disabled .control { background: var(--color-bg-subtle); }
-.disabled .control > .input { color: var(--color-text-tertiary); }
+.disabled .control > .input.input { color: var(--color-text-tertiary); }
+
+/* Actions / Icon button, Chip */
+.iconButton { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--color-border-default); border-radius: 50%; background: var(--color-bg-surface); color: var(--color-text-primary); cursor: pointer; text-decoration: none; }
+.iconButton:hover { background: var(--color-bg-hover); }
+.iconButton:disabled { color: var(--color-text-tertiary); cursor: default; }
+.chip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 36px; padding: 0 var(--space-4); border: 1px solid var(--color-border-default); border-radius: var(--radius-full); background: var(--color-bg-surface); color: var(--color-text-primary); font: var(--text-caption-strong); cursor: pointer; }
+.chip:hover { background: var(--color-bg-hover); }
+.chip[aria-pressed="true"] { border-color: transparent; background: var(--color-bg-primary); }
+.iconButton:focus-visible, .chip:focus-visible { outline: var(--focus-width) solid var(--color-border-focus); outline-offset: var(--focus-offset); }
+
+/* Inputs / Radio card */
+.radioCard { display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-surface); color: var(--color-text-primary); cursor: pointer; }
+.radioCard:hover { background: var(--color-bg-subtle); }
+.radioCard input { appearance: none; flex: none; display: block; width: 18px; height: 18px; margin: 0; padding: 0; border: 1.5px solid var(--color-border-strong); border-radius: 50%; background: var(--color-bg-surface); }
+.radioCard input:checked { border: 5px solid var(--color-border-selected); }
+.radioCard:has(input:checked) { border: 2px solid var(--color-border-selected); padding: calc(var(--space-3) - 1px) calc(var(--space-4) - 1px); }
+.radioCard:has(input:focus-visible) { outline: var(--focus-width) solid var(--color-border-focus); outline-offset: var(--focus-offset); }
+.radioText { display: grid; min-width: 0; }
+.radioText strong { font: var(--text-label); }
+.radioText small { color: var(--color-text-secondary); font: var(--text-caption); }
+
+/* Feedback / Alert */
+.alert { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-subtle); color: var(--color-text-primary); }
+.alert > svg { flex: none; }
+.alertText { display: grid; flex: 1; min-width: 0; }
+.alertText strong { font: var(--text-label); }
+.alertText span { color: var(--color-text-secondary); font: var(--text-caption); }
+.alert[data-tone="success"] { border-color: transparent; background: var(--color-bg-success-subtle); }
+.alert[data-tone="success"] strong, .alert[data-tone="success"] > svg { color: var(--color-text-success); }
+.alert[data-tone="warning"] { border-color: transparent; background: var(--color-bg-warning-subtle); }
+.alert[data-tone="warning"] strong, .alert[data-tone="warning"] > svg { color: var(--color-text-warning); }
+.alert[data-tone="danger"] { border-color: transparent; background: var(--color-bg-danger-subtle); }
+.alert[data-tone="danger"] strong, .alert[data-tone="danger"] > svg { color: var(--color-text-danger); }
+
+/* Navigation / Flow bar, Step pill */
+.flowBar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 72px; padding: 0 var(--space-8); background: var(--color-bg-header); color: var(--color-text-on-primary); }
+.flowTitle { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.flowTitle h1, .flowTitle strong { margin: 0; font: var(--text-title); color: inherit; }
+.stepper { position: absolute; left: 50%; display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; transform: translateX(-50%); }
+.stepper li { display: flex; align-items: center; gap: var(--space-2); }
+.stepper li + li::before { content: ""; width: 24px; height: 1px; background: var(--color-text-on-primary); }
+.step { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0 14px; border: 1px solid var(--color-text-on-primary); border-radius: var(--radius-full); font: var(--text-caption-strong); }
+.stepBadge { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--color-bg-hover); color: var(--color-text-primary); }
+.step[data-state="current"] { border-color: transparent; background: var(--color-bg-surface); color: var(--color-text-primary); }
+.step[data-state="current"] .stepBadge { background: var(--color-bg-accent); color: var(--color-text-on-primary); }
+.step[data-state="done"] { border-color: transparent; background: var(--color-bg-hover); color: var(--color-text-primary); }
+.step[data-state="done"] .stepBadge { background: none; }
+@media (max-width: 760px) { .stepper { position: static; transform: none; } .stepper .stepLabel { display: none; } .flowBar { padding: 0 var(--space-4); } }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
