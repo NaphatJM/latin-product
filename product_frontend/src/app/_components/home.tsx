@@ -52,7 +52,10 @@ export default function Home() {
   }
   useEffect(() => {
     async function init() {
-      try { const account = await apiRequest<User>("/auth/me/"); setUser(account); await refresh(); }
+      try { const account = await apiRequest<User>("/auth/me/"); setUser(account); await refresh();
+        // Return from /cart/ straight into the room it was opened from.
+        const open = new URLSearchParams(window.location.search).get("open");
+        if (open) { window.history.replaceState(null, "", "/"); await openProject(open); } }
       catch (e) { if (!(e instanceof ApiError && e.status === 401)) setError("เชื่อมต่อบริการไม่ได้ กรุณาตรวจสอบว่า backend ทำงานอยู่"); }
       finally { setLoading(false); }
     }
