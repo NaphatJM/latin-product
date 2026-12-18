@@ -6,7 +6,7 @@ import { BrandLogo } from "./brand-logo";
 import styles from "../hongchan.module.css";
 import { apiRequest, ApiError } from "@/lib/api";
 import { CreateRoom, type Project } from "./create-room";
-import HabitatEditor from "./habitat-editor";
+import { RoomEditor } from "./room-editor";
 import { Landing } from "./landing";
 import { Button, buttonClass } from "./ui";
 
@@ -80,6 +80,11 @@ export default function Home() {
     </div>
   );
 
+  if (user && selected?.scene) return (
+    <RoomEditor key={selected.project.id} project={selected.project} scene={selected.scene}
+      onExit={() => { closeProject(); void refresh().catch(() => undefined); }} />
+  );
+
   return (
     <div className={styles.site}>
       <a className={styles.skip} href="#main">ข้ามไปที่เนื้อหา</a>
@@ -109,7 +114,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main id="main" className={selected?.scene ? styles.projectWorkspace : user || loading ? styles.content : undefined}>
+      <main id="main" className={user || loading ? styles.content : undefined}>
         {error && (
           <div className="alert" role="alert">
             {error} <button onClick={() => setError("")} aria-label="ปิด">×</button>
@@ -140,21 +145,6 @@ export default function Home() {
               </div>
             </section>}
 
-            {selected && (
-              <section className={selected.scene ? styles.habitatWorkspace : styles.editorPanel}>
-                {selected.scene ? (
-                  <HabitatEditor key={selected.project.id} projectId={selected.project.id}>
-                    <div className={styles.projectToolbar} lang="th">
-                      <button onClick={closeProject}>← โปรเจกต์ของฉัน</button>
-                      <div>
-                        <h2>{selected.project.name}</h2>
-                        <p>จัดห้องในแบบของคุณ · บันทึกในเบราว์เซอร์นี้</p>
-                      </div>
-                    </div>
-                  </HabitatEditor>
-                ) : null}
-              </section>
-            )}
           </>
         ) : <Landing />}
       </main>

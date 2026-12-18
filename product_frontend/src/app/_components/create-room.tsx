@@ -11,7 +11,7 @@ export type Project = { id: string; name: string; current_scene_id: string | nul
 type Job = { id: string; status: string; scene_id: string | null; progress: number | null };
 type Upload = { id: string; upload_url: string; required_headers: Record<string, string> };
 type Template = { id: string; title: string; style: string; room_type: string };
-type SceneRoom = { room: { footprint: number[][]; height: number } };
+type SceneRoom = { manifest: { room: { footprint: number[][]; height: number } } };
 type Stage = "method" | "size" | "template" | "photo" | "budget";
 
 const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
@@ -379,8 +379,8 @@ function BudgetStep({ project, busy, onSubmit }: { project: Project; busy: boole
       .then(p => p.current_scene_id ? apiRequest<SceneRoom>(`/scenes/${p.current_scene_id}/`) : null)
       .then(scene => {
         if (!scene) return;
-        const xs = scene.room.footprint.map(point => point[0]), ys = scene.room.footprint.map(point => point[1]);
-        setSize({ width: Math.max(...xs) - Math.min(...xs), length: Math.max(...ys) - Math.min(...ys), height: scene.room.height });
+        const xs = scene.manifest.room.footprint.map(point => point[0]), ys = scene.manifest.room.footprint.map(point => point[1]);
+        setSize({ width: Math.max(...xs) - Math.min(...xs), length: Math.max(...ys) - Math.min(...ys), height: scene.manifest.room.height });
       }).catch(() => undefined);
   }, [project.id]);
   const cm = (metres: number | undefined) => metres === undefined ? "" : String(Math.round(metres * 100));
