@@ -1,0 +1,29 @@
+/* Figma L3, N14 */
+.page { display: flex; flex-direction: column; min-height: 100dvh; }
+.loading { padding: var(--space-10); text-align: center; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; flex: 1; min-height: 0; }
+.room { position: relative; min-height: 480px; background: var(--color-bg-subtle); }
+.room :global(.editor-canvas) { position: absolute; inset: 0; height: auto; border-radius: 0; background: var(--color-bg-subtle); }
+.list { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border-left: 1px solid var(--color-border-default); background: var(--color-bg-surface); }
+.page .list h1 { margin: 0; font: var(--text-h3); }
+.page .list h2 { margin: 0; color: var(--color-text-secondary); font: var(--text-label); }
+.list ul { display: grid; gap: var(--space-3); margin: 0; padding: 0 0 var(--space-3); border-bottom: 1px solid var(--color-border-default); list-style: none; }
+.list li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
+.list li div { display: grid; min-width: 0; }
+.list li strong { font: var(--text-label); }
+.list li small, .muted { color: var(--color-text-secondary); font: var(--text-caption); }
+.thumb { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--color-bg-soft); }
+.open { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--color-border-default); border-radius: 50%; color: var(--color-text-primary); }
+.open:hover { background: var(--color-bg-hover); }
+.cta { display: grid; gap: var(--space-2); margin-top: auto; text-align: center; }
+.cta > :is(a, button) { width: 100%; }
+.cta small { color: var(--color-text-secondary); font: var(--text-caption); }
+.closed { display: grid; justify-items: center; gap: var(--space-3); width: min(calc(100% - 32px), 480px); margin: auto; padding: var(--space-8); border: 1px solid var(--color-border-default); border-radius: var(--radius-panel); background: var(--color-bg-surface); text-align: center; }
+.page .closed h1 { margin: 0; font: var(--text-h2); }
+.closed p { margin: 0; color: var(--color-text-secondary); font: var(--text-body-small); }
+.closedIcon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-bg-soft); color: var(--color-text-accent); }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .room { min-height: 360px; }
+  .list { border-left: 0; border-top: 1px solid var(--color-border-default); }
+}
