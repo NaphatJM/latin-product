@@ -43,30 +43,9 @@
 }
 
 .siteNav { justify-content: flex-end; font-size: 0.875rem; }
-.siteNav a:not(.outline):hover,
 .navLink:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .navLink { padding: 0; border: 0; background: transparent; color: inherit; }
 .username { color: var(--color-text-secondary); overflow-wrap: anywhere; }
-
-.action,
-.outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-text-primary);
-  border-radius: 0.5rem;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: center;
-}
-
-.action { background: var(--hc-orange-500); color: var(--color-text-primary); border-color: transparent; }
-.action:hover { background: var(--hc-orange-600); }
-.action:disabled { opacity: 0.6; cursor: default; }
-.outline { background: white; color: var(--color-text-primary); border-color: var(--color-border-default); }
-.outline:hover { background: var(--hc-peach-100); }
 
 
 
@@ -127,7 +106,7 @@
 }
 
 .projectTools :global(.catalog) h2 { margin-top: 0; }
-.site form .action { margin-top: 1.25rem; }
+.formSubmit { margin-top: 1.25rem; }
 
 .signIn {
   display: grid;
@@ -163,11 +142,9 @@
 }
 .headerInner { width: 100%; min-height: 72px; padding-inline: clamp(16px, 3vw, 32px); }
 .content { width: 100%; padding-inline: clamp(16px, 6vw, 80px); }
-.action, .outline { border-radius: 999px; padding-inline: 20px; }
 .heroImage { aspect-ratio: 620 / 440; border-radius: 24px; }
 .signIn { flex: 1; place-items: center; padding: 40px 16px; }
 .signInCard { width: min(100%, 440px); border-radius: 20px; padding: 28px; }
-.signInCard .outline { min-height: 48px; }
 .signInCard [role="alert"] { color: var(--hc-red-800); }
 .projectGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 24px; }
 .projectCard { width: 100%; max-width: 480px; background: white; border: 1px solid var(--color-border-default); border-radius: 20px; padding: 12px; text-align: start; }
@@ -190,9 +167,7 @@
 }
 .checkout { width: min(100%, 720px); margin: 40px auto; }
 .checkout .panel { margin-top: 24px; display: grid; gap: 16px; }
-.checkout .panel > .action { justify-self: start; }
-.panel > .outline + h1 { margin-top: 16px; }
-.panel form .outline { margin-inline-start: 8px; margin-top: 12px; }
+.checkout .panel > .panelCta { justify-self: start; }
 .editorPanel > .panel { margin-block: 20px; }
 .editorPanel .panel button { margin-top: 12px; }
 /* Hongchan reference tokens are scoped to product screens. */
@@ -209,9 +184,9 @@
 .site h3:not(:global(.habitat-editor *)) { font-size: 18px; }
 .site :focus-visible:not(:global(.habitat-editor *)) { outline: 3px solid var(--hc-blue-600); outline-offset: 2px; }
 .siteNav { font-size: 15px; gap: 8px; }
-.siteNav > a:not(.outline), .navLink { display: inline-flex; align-items: center; min-height: 44px; border-radius: 999px; padding-inline: 16px; }
-.siteNav > a:not(.outline):hover, .navLink:hover { background: var(--color-bg-subtle); text-decoration: none; }
-.siteNav button:disabled, .action:disabled, .outline:disabled { background: var(--color-bg-soft); color: var(--hc-brown-500); border-color: transparent; opacity: 1; }
+.navLink { display: inline-flex; align-items: center; min-height: 44px; border-radius: 999px; padding-inline: 16px; }
+.navLink:hover { background: var(--color-bg-subtle); text-decoration: none; }
+.siteNav button:disabled { background: var(--color-bg-soft); color: var(--hc-brown-500); border-color: transparent; opacity: 1; }
 .stepNumber { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--hc-red-700); color: white; font-weight: 700; }
 .site .signInCard h1, .site .setup h1 { font-size: 28px; }
 .projectGrid { grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -221,7 +196,6 @@
 .projectInfo small, .projectInfo span { font-size: 13px; }
 .projectSection { padding-block: 40px 24px; }
 .sectionHeading h1 { margin: 0; }
-.projectSection .action { min-height: 48px; }
 .site label:not(:global(.habitat-editor *)) { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
 .site :is(input, select):not(:global(.habitat-editor *)) { min-height: 48px; border: 1px solid var(--color-border-default); border-radius: 12px; }
 .editorPanel :global(.editor) { border-color: var(--color-border-default); }
@@ -242,7 +216,7 @@
 @media (max-width: 760px) {
   .projectGrid, .shareLayout { grid-template-columns: minmax(0,1fr); }
   .headerInner { flex-wrap: wrap; }
-  .siteNav > a:not(.outline), .navLink { padding-inline: 8px; }
+  .navLink { padding-inline: 8px; }
   .editorPanel :global(.editor-catalog) { border-inline-end: 0; }
 }
 .photoFlow { width: min(100%,880px); margin: 28px auto; }
@@ -254,7 +228,7 @@
 .checkoutReceipt { max-width: 900px; }
 .checkoutLayout { display: grid; grid-template-columns: minmax(0,1fr) minmax(240px,400px); gap: 32px; align-items: start; margin-top: 24px; }
 .checkoutLayout .panel { margin-top: 0; display: grid; gap: 12px; }
-.checkoutLayout .panel > .action { justify-self: stretch; min-height: 52px; }
+.checkoutLayout .panel > .panelCta { justify-self: stretch; min-height: 52px; }
 .cartLine { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--color-border-default); }
 .cartLine > div { flex: 1; min-width: 9ch; }
 .cartLine small { display: block; color: var(--color-text-secondary); }
@@ -423,7 +397,6 @@
   .landingHero { gap: 16px; min-height: 400px; }
 }
 @media (max-width: 480px) {
-  .landingHeader .outline { display: none; }
+  .landingHeader .navSignIn { display: none; }
   .roomPreview { width: 240px; height: 284px; }
-  .siteNav .action { padding-inline: 12px; }
 }

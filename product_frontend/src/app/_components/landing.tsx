@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import styles from "../hongchan.module.css";
+import { buttonClass } from "./ui";
 
 const steps = [
   ["เลือกวิธีสร้างห้อง", "ระบุขนาดห้อง หรือใช้รูปตัวอย่างเพื่อทดลองสร้างห้อง 3D"],
@@ -27,8 +28,8 @@ export function Landing() {
       <section className={styles.landingIntro}>
         <p>ลองจัดเฟอร์นิเจอร์จากร้านค้าลงในห้อง 3D ดูว่าวางได้ไหมก่อนตัดสินใจซื้อ</p>
         <div>
-          <Link href="/signin/" className={styles.action}>เริ่มจัด hong เลยฟรี</Link>
-          <a href="#rooms" className={styles.outline}>ดูห้องตัวอย่าง</a>
+          <Link href="/signin/" className={buttonClass()}>เริ่มจัด hong เลยฟรี</Link>
+          <a href="#rooms" className={buttonClass("secondary")}>ดูห้องตัวอย่าง</a>
         </div>
       </section>
       <section className={styles.landingHow} id="how-it-works">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandLogo } from "./_components/brand-logo";
 import styles from "./hongchan.module.css";
+import { buttonClass } from "./_components/ui";
 
 export default function NotFound() {
   return (
@@ -11,7 +12,7 @@ export default function NotFound() {
           <p>404</p>
           <h1>ไม่พบหน้านี้</h1>
           <p>ลิงก์อาจถูกย้ายหรือพิมพ์ไม่ครบ</p>
-          <Link className={styles.action} href="/">กลับหน้าแรก</Link>
+          <Link className={buttonClass()} href="/">กลับหน้าแรก</Link>
         </section>
       </main>
     </div>

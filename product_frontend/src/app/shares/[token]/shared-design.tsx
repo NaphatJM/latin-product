@@ -5,6 +5,7 @@ import Link from "next/link";
 import { apiRequest, ApiError } from "@/lib/api";
 import { SharedRoom } from "../../_components/scene-editor";
 import { BrandLogo } from "../../_components/brand-logo";
+import { Button, buttonClass } from "../../_components/ui";
 import styles from "../../hongchan.module.css";
 
 type Source = { seller: string; product_url: string | null; shop_contact: string | null };
@@ -53,9 +54,9 @@ export function SharedDesign({ token }: { token: string }) {
       {design && <section className={styles.editorPanel}>
         <div className={styles.sectionHeading}>
           <h1>{design.title}</h1>
-          {copied ? <Link className={styles.action} href="/">ไปที่โปรเจกต์ของฉัน</Link>
-            : requiresLogin ? <Link className={styles.action} href="/signin/">เข้าสู่ระบบเพื่อคัดลอก</Link>
-            : <button className={styles.action} disabled={copying} onClick={() => void copy()}>คัดลอกห้อง</button>}
+          {copied ? <Link className={buttonClass()} href="/">ไปที่โปรเจกต์ของฉัน</Link>
+            : requiresLogin ? <Link className={buttonClass()} href="/signin/">เข้าสู่ระบบเพื่อคัดลอก</Link>
+            : <Button disabled={copying} onClick={() => void copy()}>คัดลอกห้อง</Button>}
         </div>
         <div className={styles.shareLayout}>
           <SharedRoom scene={design} />

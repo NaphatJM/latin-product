@@ -9,6 +9,7 @@ import { apiRequest, ApiError } from "@/lib/api";
 import { MockPhoto } from "./mock-photo";
 import HabitatEditor from "./habitat-editor";
 import { Landing } from "./landing";
+import { Button, TextField, buttonClass } from "./ui";
 
 type Project = { id: string; name: string; current_scene_id: string | null; updated_at: string };
 type Product = { asset_id: string; id: string; name: string; category: string; styles: string[]; dimensions: { width: number; depth: number; height: number }; sources: { seller: string; product_url: string | null; shop_contact: string | null }[] };
@@ -148,14 +149,14 @@ export default function Home() {
             {user ? (
               <>
                 <button className={styles.navLink} onClick={closeProject}>โปรเจกต์ของฉัน</button>
-                <Link href="/cart/">ตะกร้าจำลอง</Link>
+                <Link className={styles.navLink} href="/cart/">ตะกร้าจำลอง</Link>
                 <span className={styles.username}>{user.username}</span>
-                <button className={styles.outline} onClick={logout}>ออกจากระบบ</button>
+                <Button variant="secondary" onClick={logout}>ออกจากระบบ</Button>
               </>
             ) : (
               <>
-                <Link href="#how-it-works">วิธีใช้งาน</Link>
-                <Link className={styles.outline} href="/signin/">เข้าสู่ระบบ</Link>
+                <Link className={styles.navLink} href="#how-it-works">วิธีใช้งาน</Link>
+                <Link className={buttonClass("secondary", "md", styles.navSignIn)} href="/signin/">เข้าสู่ระบบ</Link>
               </>
             )}
           </nav>
@@ -176,7 +177,7 @@ export default function Home() {
                   <h1>โปรเจกต์ของฉัน</h1>
 
                 </div>
-                {projects.length > 0 && <button className={styles.action} onClick={() => setCreating(true)}>＋ สร้างห้องใหม่</button>}
+                {projects.length > 0 && <Button onClick={() => setCreating(true)}>＋ สร้างห้องใหม่</Button>}
               </div>
               <div className={styles.projectGrid}>
                 {projects.map(project => (
@@ -189,7 +190,7 @@ export default function Home() {
                     </div>
                   </button>
                 ))}
-                {projects.length === 0 && <div className={styles.emptyProjects}><div className={styles.projectCover} aria-hidden="true">▱</div><h2>ยังไม่มีห้องเลย</h2><p>เริ่มจากขนาดห้องหรือรูปตัวอย่าง แล้วลองจัดของได้เลย</p><button className={styles.action} onClick={() => setCreating(true)}>＋ สร้างห้องแรก</button></div>}
+                {projects.length === 0 && <div className={styles.emptyProjects}><div className={styles.projectCover} aria-hidden="true">▱</div><h2>ยังไม่มีห้องเลย</h2><p>เริ่มจากขนาดห้องหรือรูปตัวอย่าง แล้วลองจัดของได้เลย</p><Button onClick={() => setCreating(true)}>＋ สร้างห้องแรก</Button></div>}
               </div>
             </section>}
 
@@ -207,7 +208,7 @@ export default function Home() {
                   </HabitatEditor>
                 ) : (
                   <>
-                    <button className={styles.outline} onClick={closeProject}>← โปรเจกต์ของฉัน</button>
+                    <Button variant="secondary" onClick={closeProject}>← โปรเจกต์ของฉัน</Button>
                     <h2>{selected.project.name}</h2>
                     <MockPhoto key={selected.project.id} projectId={selected.project.id} onReady={() => {
                       void openProject(selected.project.id).then(refresh)
@@ -216,11 +217,11 @@ export default function Home() {
                     <p>หรือระบุขนาดเพื่อสร้างห้องในโปรเจกต์นี้</p>
                     <form className="create" onSubmit={createRoom}>
                       <div className="dimensions">
-                        <label>กว้าง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={roomWidth} onChange={event => setRoomWidth(event.target.value)} /></label>
-                        <label>ยาว (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={roomLength} onChange={event => setRoomLength(event.target.value)} /></label>
-                        <label>สูง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={roomHeight} onChange={event => setRoomHeight(event.target.value)} /></label>
+                        <TextField label="กว้าง" suffix="ม." type="number" required min="0.01" max="10000" step="0.01" value={roomWidth} onChange={event => setRoomWidth(event.target.value)} />
+                        <TextField label="ยาว" suffix="ม." type="number" required min="0.01" max="10000" step="0.01" value={roomLength} onChange={event => setRoomLength(event.target.value)} />
+                        <TextField label="สูง" suffix="ม." type="number" required min="0.01" max="10000" step="0.01" value={roomHeight} onChange={event => setRoomHeight(event.target.value)} />
                       </div>
-                      <button className={styles.action} disabled={busy}>{busy ? "กำลังสร้างห้อง…" : "สร้างห้องในโปรเจกต์นี้"}</button>
+                      <Button type="submit" className={styles.formSubmit} disabled={busy}>{busy ? "กำลังสร้างห้อง…" : "สร้างห้องในโปรเจกต์นี้"}</Button>
                     </form>
                   </>
                 )}
@@ -230,7 +231,7 @@ export default function Home() {
             {creating && !selected && (
               <section className={styles.createFlow} aria-labelledby="new-room">
                 <div className={styles.sectionHeading}>
-                  <button className={styles.outline} onClick={method ? () => setMethod(null) : closeProject}>← ย้อนกลับ</button>
+                  <Button variant="secondary" onClick={method ? () => setMethod(null) : closeProject}>← ย้อนกลับ</Button>
                   <ol className={styles.flowSteps} aria-label="ขั้นตอน">
                     <li aria-current={method ? undefined : "step"}>วิธีสร้าง</li>
                     <li aria-current={method ? "step" : undefined}>ข้อมูลห้อง</li>
@@ -260,15 +261,15 @@ export default function Home() {
                         event.preventDefault();
                         if (name.trim()) void createPhotoProject();
                       }}>
-                        <label>ชื่อโปรเจกต์<input required maxLength={255} value={name} onChange={event => setName(event.target.value)} placeholder="เช่น ห้องนั่งเล่นของฉัน" /></label>
+                        <TextField label="ชื่อโปรเจกต์" required maxLength={255} value={name} onChange={event => setName(event.target.value)} placeholder="เช่น ห้องนั่งเล่นของฉัน" />
                         {method === "size" && <div className="dimensions">
-                          <label>กว้าง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={width} onChange={event => setWidth(event.target.value)} /></label>
-                          <label>ยาว (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={length} onChange={event => setLength(event.target.value)} /></label>
-                          <label>สูง (ม.)<input type="number" required min="0.01" max="10000" step="0.01" value={height} onChange={event => setHeight(event.target.value)} /></label>
+                          <TextField label="กว้าง" suffix="ม." type="number" required min="0.01" max="10000" step="0.01" value={width} onChange={event => setWidth(event.target.value)} />
+                          <TextField label="ยาว" suffix="ม." type="number" required min="0.01" max="10000" step="0.01" value={length} onChange={event => setLength(event.target.value)} />
+                          <TextField label="สูง" suffix="ม." type="number" required min="0.01" max="10000" step="0.01" value={height} onChange={event => setHeight(event.target.value)} />
                         </div>}
-                        <button className={styles.action} disabled={busy || !name.trim()}>
+                        <Button type="submit" className={styles.formSubmit} disabled={busy || !name.trim()}>
                           {busy ? "กำลังสร้าง…" : method === "size" ? "สร้างห้อง" : "ไปที่รูปห้องตัวอย่าง"}
-                        </button>
+                        </Button>
                       </form>
                     </section>
                     <Image className={styles.heroImage} src="/hongchan-room.png" width={960} height={720} alt="ตัวอย่างห้องที่จัดแล้ว" />

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
+import { Button } from "./ui";
 import styles from "../hongchan.module.css";
 
 type Job = { id: string; status: string; scene_id: string | null; progress: number | null };
@@ -77,7 +78,7 @@ export function MockPhoto({ projectId, onReady }: { projectId: string; onReady: 
       <div className={styles.photoStage}>
         <span className={styles.photoIcon} aria-hidden="true">{active ? "◷" : "↑"}</span>
         <p>{active ? "กำลังประมวลผลรูปตัวอย่าง" : "ใช้รูปห้องตัวอย่างเพื่อทดลองสร้างห้อง 3D"}</p>
-        {!active && !job?.scene_id && <button className={styles.outline} disabled={busy || checking} onClick={() => void start()}>ใช้รูปตัวอย่าง</button>}
+        {!active && !job?.scene_id && <Button variant="secondary" disabled={busy || checking} onClick={() => void start()}>ใช้รูปตัวอย่าง</Button>}
       </div>
       {checking && <p role="status">กำลังตรวจสอบสถานะ…</p>}
       {busy && <p role="status">กำลังอัปโหลดรูปตัวอย่าง…</p>}
@@ -85,8 +86,8 @@ export function MockPhoto({ projectId, onReady }: { projectId: string; onReady: 
       {active && <p role="status">{job.progress === null ? "กำลังประมวลผล…" : `ประมวลผลแล้ว ${job.progress}%`}</p>}
       {(job?.status === "FAILED" || job?.status === "CANCELLED") && <p role="alert">การสร้างห้องจำลองหยุดลง ลองเริ่มใหม่ได้</p>}
       {error && <p role="alert">{error}</p>}
-      {pollingPaused && <button className={styles.outline} onClick={() => setPollingPaused(false)}>เชื่อมต่ออีกครั้ง</button>}
-      {job?.scene_id && <button className={styles.action} onClick={() => onReady(job.scene_id!)}>เปิดห้องจำลอง</button>}
+      {pollingPaused && <Button variant="secondary" onClick={() => setPollingPaused(false)}>เชื่อมต่ออีกครั้ง</Button>}
+      {job?.scene_id && <Button onClick={() => onReady(job.scene_id!)}>เปิดห้องจำลอง</Button>}
     </section>
   );
 }

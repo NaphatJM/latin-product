@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest, ApiError } from "@/lib/api";
 import { BrandLogo } from "../_components/brand-logo";
+import { Button, buttonClass } from "../_components/ui";
 import styles from "../hongchan.module.css";
 
 type Price = { amount: string; currency: string };
@@ -78,7 +79,7 @@ export default function CartPage() {
     <div className={styles.site}>
       <header className={styles.siteHeader}><div className={styles.headerInner}>
         <BrandLogo />
-        <Link className={styles.outline} href="/">โปรเจกต์ของฉัน</Link>
+        <Link className={buttonClass("secondary")} href="/">โปรเจกต์ของฉัน</Link>
       </div></header>
       <main className={styles.content}>
         <section className={receipt ? styles.checkoutReceipt : styles.checkout}>
@@ -94,16 +95,16 @@ export default function CartPage() {
               {summary.items.map(line => <article className={styles.cartLine} key={line.variant_id}>
                 <div><strong>{line.name}</strong><small>จำนวน {line.quantity}</small></div>
                 <span>{format(line.subtotal)}</span>
-                {!receipt && <button className={styles.outline} disabled={busy || Boolean(attempt)} onClick={() => void remove(line)}>นำออก</button>}
+                {!receipt && <Button variant="secondary" size="sm" disabled={busy || Boolean(attempt)} onClick={() => void remove(line)}>นำออก</Button>}
               </article>)}
             </section>
             <aside className={styles.panel} aria-label="ยอดชำระ">
               <h2>สรุปยอด</h2>
               <div className={styles.cartTotal}><span>รวมทั้งหมด</span><strong>{format(summary.total)}</strong></div>
-              {receipt ? <Link className={styles.action} href="/">กลับไปที่โปรเจกต์ของฉัน</Link>
-                : <button className={styles.action} disabled={busy || !cart?.can_checkout} onClick={() => void confirm()}>
+              {receipt ? <Link className={buttonClass("primary", "md", styles.panelCta)} href="/">กลับไปที่โปรเจกต์ของฉัน</Link>
+                : <Button className={styles.panelCta} disabled={busy || !cart?.can_checkout} onClick={() => void confirm()}>
                   {busy ? "กำลังดำเนินการ…" : "ยืนยันการชำระเงินจำลอง"}
-                </button>}
+                </Button>}
             </aside>
           </div>}
         </section>

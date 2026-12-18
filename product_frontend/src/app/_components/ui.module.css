@@ -1,0 +1,59 @@
+/* Figma "Components" page: Actions / Button, Button Small; Inputs / Text field. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sm { min-height: 36px; padding: 0 var(--space-4); font: var(--text-label); }
+.primary { background: var(--color-bg-primary); }
+.primary:hover { background: var(--color-bg-primary-hover); }
+.secondary { background: var(--color-bg-surface); border-color: var(--color-border-default); }
+.secondary:hover, .ghost:hover { background: var(--color-bg-hover); }
+.danger { background: var(--color-bg-danger); color: var(--color-text-on-primary); }
+.button:focus-visible { outline: var(--focus-width) solid var(--color-border-focus); outline-offset: var(--focus-offset); }
+.button:disabled { background: var(--color-bg-soft); color: var(--color-text-tertiary); border-color: transparent; cursor: default; }
+
+.field { display: grid; gap: var(--space-2); min-width: 0; }
+.label { font: var(--text-label); color: var(--color-text-primary); }
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+.control:focus-within { border-color: var(--color-border-focus); box-shadow: 0 0 0 1px var(--color-border-focus); }
+.field .control > .input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+}
+.affix { flex: none; font: var(--text-body-small); }
+.helper { font: var(--text-caption); color: var(--color-text-secondary); }
+.invalid .control { border-color: var(--color-border-danger); box-shadow: 0 0 0 1px var(--color-border-danger); }
+.invalid .helper { font: var(--text-caption-strong); color: var(--color-text-danger); }
+.disabled .control { background: var(--color-bg-subtle); }
+.disabled .control > .input { color: var(--color-text-tertiary); }
