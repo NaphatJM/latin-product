@@ -278,6 +278,12 @@ export function RoomEditor({ project, scene, onExit }: { project: { id: string; 
         </div>
       </header>
 
+      {/* M1: the editor needs a wide screen; phones get a notice instead. */}
+      <section className={styles.mobileNotice} aria-label="จัดห้องบนคอมพิวเตอร์">
+        <h2>จัดห้องบนคอมพิวเตอร์นะ</h2>
+        <p>จัด hong ต้องใช้จอใหญ่กับเมาส์ บนมือถือเปิดดูห้องที่แชร์ไว้ได้</p>
+        <Button onClick={onExit}>กลับไปที่โปรเจกต์ของฉัน</Button>
+      </section>
       <div className={styles.workspace} data-collapsed={collapsed || undefined}>
         <nav className={styles.rail} aria-label="หมวดของแต่งห้อง">
           <RailItem icon="grid" label="ทั้งหมด" active={categoryFilter === "all"} onClick={() => { setCategoryFilter("all"); setCollapsed(false); }} />

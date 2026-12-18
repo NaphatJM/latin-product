@@ -3,17 +3,19 @@ import { BrandLogo } from "./_components/brand-logo";
 import styles from "./hongchan.module.css";
 import { buttonClass } from "./_components/ui";
 
+// Figma N16
 export default function NotFound() {
   return (
     <div className={styles.site}>
       <header className={styles.siteHeader}><div className={styles.headerInner}><BrandLogo /></div></header>
-      <main className={styles.signIn}>
-        <section className={styles.signInCard}>
-          <p>404</p>
-          <h1>ไม่พบหน้านี้</h1>
-          <p>ลิงก์อาจถูกย้ายหรือพิมพ์ไม่ครบ</p>
+      <main className={styles.notFound}>
+        <img src="/hongchan-room.png" alt="" width={240} height={150} />
+        <h1>หาห้องนี้ไม่เจอ</h1>
+        <p>ลิงก์อาจพิมพ์ผิด หรือหน้านี้ย้ายไปแล้ว</p>
+        <div>
           <Link className={buttonClass()} href="/">กลับหน้าแรก</Link>
-        </section>
+          <Link className={buttonClass("secondary")} href="/">โปรเจกต์ของฉัน</Link>
+        </div>
       </main>
     </div>
   );

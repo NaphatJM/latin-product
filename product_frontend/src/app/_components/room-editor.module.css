@@ -144,3 +144,13 @@
   .detail { position: absolute; z-index: 3; top: 0; right: 0; bottom: 0; box-shadow: var(--shadow-modal); }
   .workspace { position: relative; }
 }
+
+/* M1 */
+.mobileNotice { display: none; }
+@media (max-width: 767px) {
+  .workspace, .history, .actions { display: none; }
+  .header { grid-template-columns: 1fr; }
+  .mobileNotice { display: grid; align-content: center; gap: var(--space-3); flex: 1; padding: var(--space-6); }
+  .mobileNotice h2 { font: var(--text-h2); }
+  .mobileNotice p { color: var(--color-text-secondary); font: var(--text-body-small); }
+}

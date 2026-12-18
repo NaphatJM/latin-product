@@ -428,3 +428,10 @@
 .emptyIcon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--color-bg-soft); color: var(--color-text-primary); font-size: 28px; }
 .site .emptyProjects h2 { font: var(--text-h3); }
 .emptyProjects p { color: var(--color-text-secondary); font: var(--text-caption); }
+
+/* N16 */
+.notFound { display: grid; justify-items: center; align-content: center; gap: var(--space-3); min-height: calc(100dvh - 72px); padding: var(--space-8) var(--space-4); text-align: center; }
+.notFound img { width: 240px; height: 150px; object-fit: cover; border-radius: var(--radius-card); background: var(--color-bg-soft); }
+.site .notFound h1 { margin: 0; font: var(--text-h2); }
+.notFound p { margin: 0; color: var(--color-text-secondary); font: var(--text-body-small); }
+.notFound div { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
