@@ -1,23 +1,113 @@
-﻿:root {
+﻿/*
+ * Hongchan design tokens.
+ * Source of truth: Figma file "New-HongChan" (VVKXxuUfCn5TL0kXQKVSMo), Variables
+ * Primitives / Color / Layout, text styles and effect styles. Change values in
+ * Figma first, then re-export here; names match each variable's WEB code syntax.
+ */
+:root {
   color-scheme: light;
-  --color-background: #f6efe6;
-  --color-surface: #ffffff;
-  --color-text: #3a2416;
-  --color-text-muted: #6b4a35;
-  --color-primary: #b4532a;
-  --color-on-primary: #ffffff;
-  --color-accent: #7c2e2f;
-  --color-soft: #f2d3bc;
-  --color-border: #d9c9b7;
-  --color-error: #b91c1c;
-  --color-success: #2f6b5e;
-  --font-body: 'Anuphan Variable', 'Noto Sans Thai', sans-serif;
-  --font-display: 'Playpen Sans Thai Variable', 'Noto Sans Thai', sans-serif;
+
+  /* Primitives: use semantic tokens below in components. */
+  --hc-brown-900: #3a2416;
+  --hc-brown-900-a45: #3a241673;
+  --hc-brown-700: #6b4a35;
+  --hc-brown-500: #7a5a45;
+  --hc-terracotta-700: #b4532a;
+  --hc-orange-600: #d2733a;
+  --hc-orange-500: #e1864b;
+  --hc-peach-400: #d9b49b;
+  --hc-peach-300: #ebcdb8;
+  --hc-peach-200: #f6dbcb;
+  --hc-peach-100: #fbe9dd;
+  --hc-peach-50: #fdf6f1;
+  --hc-white: #ffffff;
+  --hc-red-700: #b83b2f;
+  --hc-red-800: #b91c1c;
+  --hc-red-50: #fef2f2;
+  --hc-green-800: #166534;
+  --hc-green-50: #f0fdf4;
+  --hc-amber-800: #92400e;
+  --hc-amber-200: #fde68a;
+  --hc-amber-50: #fffbeb;
+  --hc-blue-600: #2563eb;
+
+  /* Color: backgrounds */
+  --color-bg-page: var(--hc-white);
+  --color-bg-surface: var(--hc-white);
+  --color-bg-subtle: var(--hc-peach-50);
+  --color-bg-soft: var(--hc-peach-200);
+  --color-bg-hover: var(--hc-peach-100);
+  --color-bg-header: var(--hc-terracotta-700);
+  --color-bg-primary: var(--hc-orange-500);
+  --color-bg-primary-hover: var(--hc-orange-600);
+  --color-bg-accent: var(--hc-red-700);
+  --color-bg-danger: var(--hc-red-800);
+  --color-bg-danger-subtle: var(--hc-red-50);
+  --color-bg-success-subtle: var(--hc-green-50);
+  --color-bg-warning-subtle: var(--hc-amber-50);
+  --color-bg-note: var(--hc-amber-200);
+  --color-bg-overlay: var(--hc-brown-900-a45);
+  --color-bg-inverse: var(--hc-brown-900);
+
+  /* Color: text */
+  --color-text-primary: var(--hc-brown-900);
+  --color-text-secondary: var(--hc-brown-700);
+  --color-text-tertiary: var(--hc-brown-500);
+  --color-text-on-primary: var(--hc-white);
+  --color-text-accent: var(--hc-red-700);
+  --color-text-danger: var(--hc-red-800);
+  --color-text-success: var(--hc-green-800);
+  --color-text-warning: var(--hc-amber-800);
+
+  /* Color: borders */
+  --color-border-default: var(--hc-peach-300);
+  --color-border-strong: var(--hc-peach-400);
+  --color-border-selected: var(--hc-red-700);
+  --color-border-focus: var(--hc-blue-600);
+  --color-border-danger: var(--hc-red-800);
+
+  /* Layout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --radius-sheet: 28px;
+  --radius-full: 999px;
+
+  /* Typography: Figma text styles, as size / line-height */
+  --font-body: 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --text-display: 700 40px/1.3 var(--font-body);
+  --text-h1: 700 28px/1.35 var(--font-body);
+  --text-h2: 700 22px/1.4 var(--font-body);
+  --text-h3: 700 18px/1.45 var(--font-body);
+  --text-title: 600 16px/1.5 var(--font-body);
+  --text-body-strong: 600 15px/1.55 var(--font-body);
+  --text-body: 400 15px/1.55 var(--font-body);
+  --text-label: 600 14px/1.5 var(--font-body);
+  --text-body-small: 400 14px/1.55 var(--font-body);
+  --text-caption-strong: 600 13px/1.5 var(--font-body);
+  --text-caption: 400 13px/1.5 var(--font-body);
+
+  /* Effects */
+  --shadow-raised: 0 4px 12px rgba(58, 36, 22, 0.10);
+  --shadow-popover: 0 8px 24px rgba(58, 36, 22, 0.14);
+  --shadow-modal: 0 16px 48px rgba(58, 36, 22, 0.20);
+
+  /* Code-only tokens (not in Figma) */
+  --font-display: var(--font-body);
   --font-wordmark: 'Caprasimo', serif;
   --font-latin: 'Figtree Variable', sans-serif;
   --font-number: 'Recursive Variable', sans-serif;
-  --radius-control: 6px;
-  --radius-surface: 8px;
   --focus-width: 3px;
   --focus-offset: 2px;
   --size-control-primary: 48px;

@@ -1,13 +1,13 @@
 /* Theme the integrated planner. Its standalone demo uses its own stylesheet. */
 .habitat-editor {
-  --paper: #fff;
-  --panel: #fff;
-  --ink: #3a2416;
-  --muted: #6b4a35;
-  --line: #ebcdb8;
-  --green: #b83b2f;
-  --green2: #f6dbcb;
-  --sand: #fdf6f1;
+  --paper: var(--hc-white);
+  --panel: var(--hc-white);
+  --ink: var(--hc-brown-900);
+  --muted: var(--hc-brown-700);
+  --line: var(--hc-peach-300);
+  --green: var(--hc-red-700);
+  --green2: var(--hc-peach-200);
+  --sand: var(--hc-peach-50);
   font: 400 14px/1.5 "IBM Plex Sans Thai", system-ui, sans-serif;
 }
 
@@ -27,18 +27,18 @@
 }
 
 .habitat-editor button:hover {
-  background: #fbe9dd;
-  border-color: #d9b49b;
+  background: var(--hc-peach-100);
+  border-color: var(--hc-peach-400);
 }
 
 .habitat-editor button.primary {
-  background: #e1864b;
+  background: var(--hc-orange-500);
   border-color: transparent;
   color: var(--ink);
 }
 
-.habitat-editor button.primary:hover { background: #d2733a; }
-.habitat-editor :is(button, input, select):focus-visible { outline: 3px solid #2563eb; }
+.habitat-editor button.primary:hover { background: var(--hc-orange-600); }
+.habitat-editor :is(button, input, select):focus-visible { outline: 3px solid var(--hc-blue-600); }
 .habitat-editor :is(h1, h2, .template-body h3, dialog h2) { font-family: inherit; font-weight: 600; letter-spacing: normal; }
 .habitat-editor .library-tabs { border-radius: 999px; }
 .habitat-editor .library-tabs button.selected { background: var(--green2); box-shadow: none; }
