@@ -16,6 +16,14 @@ type Product = { asset_id: string; id: string; name: string; category: string; s
 type Page<T> = { items: T[]; next_cursor: string | null };
 type User = { username: string };
 type Scene = import("./scene-editor").Scene;
+const relative = new Intl.RelativeTimeFormat("th", { numeric: "auto" });
+function timeAgo(iso: string) {
+  const minutes = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
+  if (minutes > -60) return relative.format(minutes, "minute");
+  if (minutes > -60 * 24) return relative.format(Math.round(minutes / 60), "hour");
+  if (minutes > -60 * 24 * 30) return relative.format(Math.round(minutes / 1440), "day");
+  return new Date(iso).toLocaleDateString("th-TH");
+}
 
 async function allPages<T>(path: string): Promise<T[]> {
   const items: T[] = [];
@@ -148,10 +156,15 @@ export default function Home() {
           <nav className={styles.siteNav} aria-label="เมนูหลัก">
             {user ? (
               <>
-                <button className={styles.navLink} onClick={closeProject}>โปรเจกต์ของฉัน</button>
+                <button className={styles.navLink} aria-current={!selected && !creating ? "page" : undefined} onClick={closeProject}>โปรเจกต์ของฉัน</button>
                 <Link className={styles.navLink} href="/cart/">ตะกร้าจำลอง</Link>
-                <span className={styles.username}>{user.username}</span>
-                <Button variant="secondary" onClick={logout}>ออกจากระบบ</Button>
+                <details className={styles.account}>
+                  <summary className={styles.avatar} aria-label={`บัญชี ${user.username}`}>{user.username.slice(0, 1).toUpperCase()}</summary>
+                  <div className={styles.menu}>
+                    <p className={styles.username}>{user.username}</p>
+                    <button className={styles.menuItem} data-tone="danger" onClick={logout}>ออกจากระบบ</button>
+                  </div>
+                </details>
               </>
             ) : (
               <>
@@ -182,15 +195,15 @@ export default function Home() {
               <div className={styles.projectGrid}>
                 {projects.map(project => (
                   <button className={styles.projectCard} key={project.id} onClick={() => void openProject(project.id)}>
-                    <div className={styles.projectCover} aria-hidden="true">▱</div>
+                    <div className={styles.projectCover} aria-hidden="true">รูปห้อง</div>
                     <div className={styles.projectInfo}>
                       <strong>{project.name}</strong>
-                      <span>{project.current_scene_id ? "ห้องที่บันทึกแล้ว" : "ยังไม่มีห้อง"}</span>
-                      <small>อัปเดต {new Date(project.updated_at).toLocaleDateString("th-TH")}</small>
+                      <span>{project.current_scene_id ? "จัดห้องไว้แล้ว" : "ยังไม่ได้สร้างห้อง"}</span>
+                      <small>แก้ล่าสุด {timeAgo(project.updated_at)}</small>
                     </div>
                   </button>
                 ))}
-                {projects.length === 0 && <div className={styles.emptyProjects}><div className={styles.projectCover} aria-hidden="true">▱</div><h2>ยังไม่มีห้องเลย</h2><p>เริ่มจากขนาดห้องหรือรูปตัวอย่าง แล้วลองจัดของได้เลย</p><Button onClick={() => setCreating(true)}>＋ สร้างห้องแรก</Button></div>}
+                {projects.length === 0 && <div className={styles.emptyProjects}><span className={styles.emptyIcon} aria-hidden="true">⌂</span><h2>ยังไม่มี hong สักห้อง</h2><p>เริ่มจากขนาดห้องหรือรูปตัวอย่าง แล้วลองจัดของได้เลย</p><Button onClick={() => setCreating(true)}>＋ สร้างห้องแรก</Button></div>}
               </div>
             </section>}
 
