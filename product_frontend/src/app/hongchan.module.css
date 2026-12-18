@@ -280,13 +280,13 @@
 .landingHeader .navSpacer { flex: 0 1 12vw; }
 
 .landingHero {
-  min-height: 642px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 37px;
-  padding: 64px 16px;
+  padding: 112px 16px 56px;
 }
 .site .landingHero h1 {
   display: flex;
@@ -340,13 +340,14 @@
 .landingHow li { display: grid; gap: 12px; align-content: start; background: var(--hc-peach-50); border: 1px solid var(--color-border-default); border-radius: 28px; padding: 28px; }
 .landingHow li :is(h3, p) { margin: 0; }
 .landingHow li p { color: var(--color-text-secondary); }
-.landingRooms { background: #fefbfa; }
+.landingRooms { background: #fefbfa; text-align: center; }
 .landingRooms em { color: var(--hc-red-700); font-style: normal; }
 .roomPreview {
   display: block;
   position: relative;
   width: min(299px, 100%);
   height: 353px;
+  margin-inline: auto;
   border-radius: 28px;
   overflow: hidden;
   background: var(--hc-peach-200);
@@ -356,16 +357,16 @@
 .roomPreview span { position: absolute; left: 18px; bottom: 15px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: white; font-size: 20px; }
 .landingFaq { text-align: center; }
 .landingFaq > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 850px; margin: auto; }
-.landingFaq details { min-height: 180px; padding: 28px; text-align: start; background: var(--hc-orange-500); transform: rotate(-2deg); }
+.landingFaq details { padding: 0; text-align: start; background: var(--hc-orange-500); transform: rotate(-2deg); }
 .landingFaq details:nth-child(2), .landingFaq details:nth-child(3) { background: var(--hc-red-700); color: white; transform: rotate(2deg); }
 .landingFaq details[open] { transform: none; }
-.landingFaq summary { font: 700 clamp(20px, 3vw, 28px)/1.4 "Playpen Sans Thai Variable", var(--font-body); cursor: pointer; }
-.landingFaq p { font-size: 17px; }
+.landingFaq summary { padding: 28px; font: 700 clamp(20px, 3vw, 28px)/1.4 "Playpen Sans Thai Variable", var(--font-body); cursor: pointer; }
+.landingFaq p { margin: 0; padding: 0 28px 28px; font-size: 17px; }
 .landingFooter { display: grid; justify-items: center; gap: 24px; background: var(--hc-red-700); color: white; margin: 0; border: 0; text-align: center; padding: 59px 32px 32px; }
 .site .landingFooter h2 { margin: 0; }
 .landingFooter a { display: flex; align-items: center; gap: 20px; border-radius: 999px; background: black; color: white; font-size: 32px; padding: 12px 32px; }
 .landingFooter .key { --key-color: white; }
-.landingFooter small { justify-self: start; margin-top: 40px; }
+.landingFooter small { justify-self: start; margin-top: 40px; font-size: 14px; }
 
 .createFlow { width: min(100%, 1040px); padding-block: 32px; margin-inline: auto; }
 .flowSteps { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
@@ -388,16 +389,15 @@
 
 @media (max-width: 860px) {
   .landingHeader .siteNav > a[href^="#"], .navSpacer { display: none; }
-  .landingHero { min-height: 480px; }
 }
 @media (max-width: 640px) {
   .landingHow ol, .landingFaq > div, .methodGrid { grid-template-columns: 1fr; }
   .landingFaq details { transform: none; }
   .landingFaq details:nth-child(2), .landingFaq details:nth-child(3) { transform: none; }
-  .landingHero { gap: 16px; min-height: 400px; }
+  .landingHero { gap: 16px; padding: 64px 16px 40px; }
 }
 @media (max-width: 480px) {
-  .landingHeader .navSignIn { display: none; }
+  .landingHeader .navSignIn { min-height: 40px; padding-inline: 16px; }
   .roomPreview { width: 240px; height: 284px; }
 }
 
